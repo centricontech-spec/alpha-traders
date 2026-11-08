@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Archivo, IBM_Plex_Mono, Playfair_Display } from "next/font/google";
+import { Archivo, IBM_Plex_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 
 const archivo = Archivo({
@@ -8,11 +8,11 @@ const archivo = Archivo({
   axes: ["wdth"],
 });
 
-// Classic serif used only for the price figures
-const playfair = Playfair_Display({
-  variable: "--font-playfair",
+// Sans used only for the price figures
+const priceFont = Plus_Jakarta_Sans({
+  variable: "--font-price",
   subsets: ["latin"],
-  weight: ["600"],
+  weight: ["800"],
 });
 
 const plexMono = IBM_Plex_Mono({
@@ -41,7 +41,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${archivo.variable} ${plexMono.variable} ${playfair.variable} h-full antialiased`}
+      className={`${archivo.variable} ${plexMono.variable} ${priceFont.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">{children}</body>
     </html>

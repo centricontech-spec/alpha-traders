@@ -60,6 +60,7 @@ body {
 }
 
 @layer components {
+
   /* Centered page frame with side margins */
   .frame {
     width: 100%;
@@ -67,16 +68,19 @@ body {
     margin-inline: auto;
     padding-inline: 1.25rem;
   }
+
   @media (min-width: 640px) {
     .frame {
       padding-inline: 2rem;
     }
   }
+
   @media (min-width: 1024px) {
     .frame {
       padding-inline: 3rem;
     }
   }
+
   @media (min-width: 1536px) {
     .frame {
       padding-inline: 4rem;
@@ -92,12 +96,12 @@ body {
     letter-spacing: -0.01em;
   }
 
-  /* Price figures: upright classic serif with lining numerals */
+  /* Price figures: Plus Jakarta Sans ExtraBold with lining numerals */
   .price {
-    font-family: var(--font-playfair), Georgia, "Times New Roman", serif;
-    font-weight: 600;
+    font-family: var(--font-price), "Helvetica Neue", Arial, sans-serif;
+    font-weight: 800;
     font-variant-numeric: lining-nums;
-    line-height: 0.9;
+    line-height: 1;
     letter-spacing: -0.02em;
   }
 
@@ -126,37 +130,47 @@ body {
       color 180ms ease,
       border-color 180ms ease;
   }
+
   .btn:active {
     transform: scale(0.98);
   }
+
   .btn svg {
     transition: transform 180ms ease;
   }
+
   .btn:hover svg {
     transform: translateX(3px);
   }
+
   .btn-gold {
     background: var(--gold);
     color: var(--ink);
   }
+
   .btn-gold:hover {
     background: var(--gold-hi);
   }
+
   .btn-line {
     border: 1px solid var(--line-strong);
     color: var(--bone);
   }
+
   .btn-line:hover {
     border-color: var(--gold);
     color: var(--gold-hi);
   }
+
   .btn-ink {
     background: var(--ink);
     color: var(--bone);
   }
+
   .btn-ink:hover {
     background: var(--ink-3);
   }
+
   .btn-sm {
     min-height: 40px;
     padding: 0 1rem;
@@ -177,44 +191,122 @@ body {
     visibility: hidden;
   }
 }
+
 .hero-line {
   padding-bottom: 0.04em;
 }
 
 /* Animated section backdrops (components/backdrop.tsx). Transform-only so they stay on the compositor. */
-.bd-drift { animation: bd-drift linear infinite; will-change: transform; }
-.bd-slow { animation-duration: 70s; }
-.bd-slower { animation-duration: 110s; animation-direction: reverse; }
-.bd-slowest { animation-duration: 150s; }
-@keyframes bd-drift { to { transform: translateX(-50%); } }
-
-.bd-spin { animation: bd-spin 240s linear infinite; }
-@keyframes bd-spin { to { transform: rotate(360deg); } }
-
-.bd-scan { animation: bd-scan 11s cubic-bezier(0.45, 0, 0.55, 1) infinite; will-change: transform; }
-@keyframes bd-scan {
-  from { transform: translateY(-100%); }
-  to { transform: translateY(300%); }
+.bd-drift {
+  animation: bd-drift linear infinite;
+  will-change: transform;
 }
 
-.bd-diag { animation: bd-diag 6s linear infinite; will-change: transform; }
-@keyframes bd-diag { to { transform: translate(40px, 0); } }
+.bd-slow {
+  animation-duration: 70s;
+}
 
-.bd-float-a { animation: bd-float-a 26s ease-in-out infinite alternate; will-change: transform; }
-.bd-float-b { animation: bd-float-b 32s ease-in-out infinite alternate; will-change: transform; }
-@keyframes bd-float-a { to { transform: translate(18%, 22%) scale(1.15); } }
-@keyframes bd-float-b { to { transform: translate(-22%, -16%) scale(0.9); } }
+.bd-slower {
+  animation-duration: 110s;
+  animation-direction: reverse;
+}
 
-.bd-dash { animation: bd-dash linear infinite; }
-.bd-dash-fast { animation-duration: 9s; }
-.bd-dash-mid { animation-duration: 16s; animation-direction: reverse; }
-.bd-dash-slow { animation-duration: 24s; }
-@keyframes bd-dash { to { stroke-dashoffset: -460; } }
+.bd-slowest {
+  animation-duration: 150s;
+}
+
+@keyframes bd-drift {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.bd-spin {
+  animation: bd-spin 240s linear infinite;
+}
+
+@keyframes bd-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.bd-scan {
+  animation: bd-scan 11s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+  will-change: transform;
+}
+
+@keyframes bd-scan {
+  from {
+    transform: translateY(-100%);
+  }
+
+  to {
+    transform: translateY(300%);
+  }
+}
+
+.bd-diag {
+  animation: bd-diag 6s linear infinite;
+  will-change: transform;
+}
+
+@keyframes bd-diag {
+  to {
+    transform: translate(40px, 0);
+  }
+}
+
+.bd-float-a {
+  animation: bd-float-a 26s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+.bd-float-b {
+  animation: bd-float-b 32s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+@keyframes bd-float-a {
+  to {
+    transform: translate(18%, 22%) scale(1.15);
+  }
+}
+
+@keyframes bd-float-b {
+  to {
+    transform: translate(-22%, -16%) scale(0.9);
+  }
+}
+
+.bd-dash {
+  animation: bd-dash linear infinite;
+}
+
+.bd-dash-fast {
+  animation-duration: 9s;
+}
+
+.bd-dash-mid {
+  animation-duration: 16s;
+  animation-direction: reverse;
+}
+
+.bd-dash-slow {
+  animation-duration: 24s;
+}
+
+@keyframes bd-dash {
+  to {
+    stroke-dashoffset: -460;
+  }
+}
 
 /* Hide scrollbar on the testimonial rail, it has its own controls */
 .rail {
   scrollbar-width: none;
 }
+
 .rail::-webkit-scrollbar {
   display: none;
 }
@@ -228,17 +320,20 @@ body {
     transform 650ms cubic-bezier(0.22, 1, 0.36, 1);
   transition-delay: var(--reveal-delay, 0ms);
 }
+
 .js-reveal [data-reveal].is-visible {
   opacity: 1;
   transform: none;
 }
 
-details > summary {
+details>summary {
   list-style: none;
 }
-details > summary::-webkit-details-marker {
+
+details>summary::-webkit-details-marker {
   display: none;
 }
+
 details[open] .faq-icon {
   transform: rotate(45deg);
 }
@@ -251,14 +346,17 @@ dialog::backdrop {
   html {
     scroll-behavior: auto;
   }
+
   .js-reveal [data-reveal] {
     transform: none;
     transition: opacity 200ms ease;
   }
+
   .btn:active,
   .btn:hover svg {
     transform: none;
   }
+
   .bd-anim {
     animation: none !important;
   }
