@@ -1,0 +1,1437 @@
+/* The member area: one slab of smoked glass in front of flowing gold silk.
+   Colours come from app/globals.css. All class names start with ef- so the front page is not affected.
+   Written in the components layer, so Tailwind classes in the markup still win. */
+
+@layer components {
+  .ef-scene {
+    --soft: #d8cfba;
+    --dim: #d1c7b2;
+    --candle: #f0d9a3;
+    --hair: rgb(255 236 196 / 0.1);
+    --well: rgb(8 6 3 / 0.52);
+    --lit: rgb(255 236 196 / 0.13);
+    /* Up and down in charts. Checked for colour-blind readers on this dark ground. */
+    --rise: #3c9f82;
+    --fall: #d8654c;
+    /* The same two for text, light enough to read on the glass */
+    --up: #9bdcc5;
+    --down: #f8b8aa;
+    --gap: clamp(14px, 1.9vw, 30px);
+    --side: 236px;
+    position: relative;
+    isolation: isolate;
+    min-height: 100dvh;
+    font-size: 0.9375rem;
+    line-height: 1.45;
+    color: var(--bone);
+  }
+
+  /* A still picture of the silk. It shows first, and stays when the browser cannot draw the moving one. */
+  .ef-scene::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    background: var(--ink) url("/dashboard/flow.jpg") center / auto 100%;
+  }
+
+  .ef-flow {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+  }
+
+  .ef-scene[data-drawn] .ef-flow {
+    opacity: 1;
+  }
+
+  /* ---------------------------------------------------------------- slab */
+
+  .ef-side {
+    display: none;
+  }
+
+  .ef-main {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .ef-page {
+    padding: 1.25rem 1rem calc(6.5rem + env(safe-area-inset-bottom));
+  }
+
+  /* Without the canvas, a phone gets a plain dark veil over the still picture */
+  .ef-slab {
+    background: rgb(11 10 8 / 0.74);
+    min-height: 100dvh;
+  }
+
+  .ef-scene[data-drawn] .ef-slab {
+    background: none;
+  }
+
+  /* From a tablet up there is room for the slab and its side menu. Smaller windows get two bars and a drawer. */
+  @media (min-width: 1024px), (min-width: 700px) and (min-height: 500px) {
+    .ef-slab {
+      position: fixed;
+      inset: 0;
+      margin: auto;
+      width: min(100% - 2 * var(--gap), 1640px);
+      height: min(100% - 2 * var(--gap), 1080px);
+      min-height: 0;
+      display: grid;
+      grid-template-columns: var(--side) minmax(0, 1fr);
+      border-radius: 22px;
+      overflow: hidden;
+      background: linear-gradient(120deg, rgb(24 18 10 / 0.6), rgb(12 9 5 / 0.66) 55%, rgb(20 15 8 / 0.56));
+      backdrop-filter: blur(44px) saturate(1.2);
+      box-shadow:
+        0 40px 120px rgb(0 0 0 / 0.6),
+        inset 0 0 0 1px rgb(255 236 196 / 0.12),
+        inset 0 1px 0 rgb(255 236 196 / 0.24);
+    }
+
+    /* The canvas draws the glass, so the browser does not have to blur anything */
+    .ef-scene[data-drawn] .ef-slab {
+      background: none;
+      backdrop-filter: none;
+      box-shadow: none;
+    }
+
+    .ef-side {
+      display: flex;
+      flex-direction: column;
+      gap: 1.125rem;
+      min-height: 0;
+      padding: 1.375rem 0.875rem 0.875rem;
+    }
+
+    /* On a very short window only the list scrolls. The account stays in sight below it. */
+    .ef-side .ef-nav {
+      flex: 0 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      scrollbar-width: none;
+      mask-image: linear-gradient(180deg, #000 calc(100% - var(--ef-fade)), transparent);
+      animation: ef-fade linear both;
+      animation-timeline: scroll(self);
+    }
+
+    .ef-main {
+      min-width: 0;
+      min-height: 0;
+    }
+
+    .ef-main > main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .ef-page {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: clamp(1.25rem, 2.6vw, 1.75rem) clamp(1.125rem, 2.6vw, 1.75rem) 2rem;
+      scrollbar-width: thin;
+      scrollbar-color: rgb(236 227 207 / 0.22) transparent;
+    }
+  }
+
+  /* Pages that fill the pane, such as the live charts. On a phone the chart gets a fixed height instead. */
+  .ef-page--fill {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .ef-fill {
+    height: 34rem;
+  }
+
+  @media (min-width: 1024px), (min-width: 700px) and (min-height: 500px) {
+    .ef-page--fill {
+      padding-bottom: 1.25rem;
+    }
+
+    .ef-fill {
+      height: auto;
+    }
+  }
+
+  /* ---------------------------------------------------------------- sign up and sign in */
+
+  .ef-gate {
+    display: flex;
+    flex-direction: column;
+    padding: 1rem 1.25rem calc(2rem + env(safe-area-inset-bottom));
+  }
+
+  .ef-gate-side .ef-brand {
+    padding-inline: 0;
+    justify-self: start;
+  }
+
+  .ef-gate-market {
+    display: none;
+  }
+
+  .ef-gate-main {
+    display: flex;
+    flex: 1;
+    padding-block: 2rem;
+  }
+
+  @media (min-width: 1024px), (min-width: 700px) and (min-height: 500px) {
+    .ef-gate {
+      display: grid;
+      grid-template-columns: 5fr 6fr;
+      width: min(100% - 2 * var(--gap), 1120px);
+      height: min(100% - 2 * var(--gap), 760px);
+      padding: 0;
+    }
+
+    .ef-gate-side {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: clamp(1.5rem, 3vw, 2.25rem);
+    }
+
+    .ef-gate-side .ef-brand {
+      align-self: flex-start;
+    }
+
+    .ef-gate-market {
+      display: block;
+      min-height: 7.5rem;
+      max-width: 22rem;
+    }
+
+    .ef-gate-main {
+      min-height: 0;
+      padding: 2rem;
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: rgb(236 227 207 / 0.22) transparent;
+    }
+  }
+
+  /* ---------------------------------------------------------------- menu */
+
+  .ef-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    padding-inline: 0.625rem;
+    border-radius: 8px;
+    font-size: 1.25rem;
+    font-weight: 800;
+    font-stretch: 68%;
+    line-height: 1;
+    letter-spacing: 0.01em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .ef-brand img {
+    height: 1.75rem;
+    width: auto;
+  }
+
+  .ef-nav {
+    display: grid;
+    gap: 0.875rem;
+  }
+
+  .ef-nav-name {
+    padding: 0 0.75rem 0.25rem;
+    font-size: 0.8125rem;
+    color: var(--dim);
+  }
+
+  .ef-nav a,
+  .ef-nav button {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    width: 100%;
+    min-height: 2.375rem;
+    padding: 0 0.75rem;
+    border-radius: 10px;
+    color: var(--soft);
+    text-align: left;
+    transition:
+      background-color 160ms ease,
+      color 160ms ease;
+  }
+
+  .ef-nav svg {
+    flex: none;
+    width: 1.1875rem;
+    height: 1.1875rem;
+    opacity: 0.8;
+  }
+
+  .ef-nav a:focus-visible {
+    outline-offset: -2px;
+  }
+
+  .ef-nav a:hover,
+  .ef-nav button:hover {
+    background: rgb(255 236 196 / 0.07);
+    color: var(--bone);
+  }
+
+  /* Where you are: a piece of the glass with light behind it */
+  .ef-nav a[aria-current="page"] {
+    background: linear-gradient(100deg, rgb(240 217 163 / 0.3), rgb(200 168 101 / 0.12));
+    box-shadow: inset 0 1px 0 rgb(255 236 196 / 0.26);
+    color: #fff4da;
+    font-weight: 500;
+  }
+
+  .ef-nav a[aria-current="page"] svg {
+    opacity: 1;
+    color: var(--candle);
+  }
+
+  .ef-nav .ef-nav-end {
+    margin-left: auto;
+    width: 0.9375rem;
+    height: 0.9375rem;
+    opacity: 0.55;
+  }
+
+  .ef-account {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    min-width: 0;
+    flex: 1;
+    padding: 0.375rem 0.5rem;
+    border-radius: 10px;
+  }
+
+  .ef-account:hover,
+  .ef-account[aria-current="page"] {
+    background: rgb(255 236 196 / 0.08);
+  }
+
+  .ef-face {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 2.125rem;
+    height: 2.125rem;
+    border-radius: 50%;
+    background: var(--lit);
+    box-shadow: inset 0 1px 0 rgb(255 236 196 / 0.22);
+    font-weight: 600;
+  }
+
+  /* Laptops with a short window: the same menu, closer together */
+  @media (min-width: 1024px) and (max-height: 850px) {
+    .ef-side {
+      gap: 0.75rem;
+      padding-block: 1.125rem 0.625rem;
+    }
+
+    .ef-side .ef-nav {
+      gap: 0.5rem;
+    }
+
+    .ef-side .ef-nav a {
+      min-height: 2.0625rem;
+    }
+
+    .ef-side .ef-nav-name {
+      padding-bottom: 0.0625rem;
+    }
+
+    .ef-side .ef-preview {
+      padding: 0.5rem;
+    }
+
+    .ef-side .ef-preview p {
+      display: none;
+    }
+  }
+
+  /* Tablets and narrow windows: a slim side menu, short names under the icons */
+  .ef-short {
+    display: none;
+  }
+
+  @media (min-width: 700px) and (max-width: 1023.98px) and (min-height: 500px) {
+    .ef-scene {
+      --side: 88px;
+    }
+
+    .ef-side {
+      gap: 0.75rem;
+      padding: 1rem 0.375rem 0.5rem;
+    }
+
+    .ef-side :is(.ef-nav, .ef-preview) .ef-long {
+      display: none;
+    }
+
+    .ef-side .ef-short {
+      display: block;
+    }
+
+    /* Still read out by screen readers */
+    .ef-side :is(.ef-brand, .ef-account) .ef-long {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+    .ef-side .ef-brand {
+      justify-content: center;
+      padding-inline: 0;
+    }
+
+    .ef-side .ef-nav {
+      gap: 0;
+    }
+
+    .ef-side .ef-nav > * + * {
+      margin-top: 0.375rem;
+      border-top: 1px solid var(--hair);
+      padding-top: 0.375rem;
+    }
+
+    .ef-side .ef-nav a {
+      position: relative;
+      flex-direction: column;
+      justify-content: center;
+      gap: 0.1875rem;
+      min-height: 3rem;
+      padding: 0.25rem 0;
+      font-size: 0.75rem;
+      line-height: 1.2;
+    }
+
+    .ef-side .ef-nav .ef-nav-end {
+      position: absolute;
+      top: 0.3125rem;
+      right: 0.875rem;
+      width: 0.75rem;
+      height: 0.75rem;
+    }
+
+    .ef-side .ef-preview {
+      gap: 0.25rem;
+      padding: 0;
+      background: none;
+      text-align: center;
+      font-size: 0.75rem;
+    }
+
+    .ef-side .ef-preview .ef-seg {
+      padding: 2px;
+    }
+
+    .ef-side .ef-preview .ef-seg label {
+      min-width: 0;
+      padding: 0;
+      font-size: 0.75rem;
+    }
+
+    .ef-side .ef-account-row {
+      flex-direction: column;
+    }
+
+    .ef-side .ef-account {
+      flex: none;
+      gap: 0;
+    }
+
+    @media (max-height: 850px) {
+      .ef-side .ef-nav a {
+        min-height: 2.75rem;
+      }
+
+      .ef-side .ef-account-row {
+        gap: 0;
+      }
+    }
+  }
+
+  /* Phones: a bar on top, a bar at the bottom, and the full menu in a drawer */
+  .ef-top,
+  .ef-tabs {
+    position: sticky;
+    z-index: 20;
+    background: rgb(14 11 7 / 0.72);
+    backdrop-filter: blur(18px) saturate(1.3);
+  }
+
+  .ef-top {
+    top: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.5rem 0.75rem 0.5rem 0.5rem;
+    border-bottom: 1px solid var(--hair);
+  }
+
+  .ef-tabs {
+    position: fixed;
+    inset: auto 0 0;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    padding: 0.375rem 0.375rem calc(0.375rem + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--hair);
+  }
+
+  .ef-tabs > * {
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: 0.1875rem;
+    min-height: 3.125rem;
+    border-radius: 10px;
+    font-size: 0.75rem;
+    color: var(--soft);
+  }
+
+  .ef-tabs > [aria-current="page"] {
+    background: linear-gradient(180deg, rgb(240 217 163 / 0.24), rgb(200 168 101 / 0.1));
+    color: #fff4da;
+  }
+
+  .ef-tabs > [aria-current="page"] svg {
+    color: var(--candle);
+  }
+
+  @media (min-width: 1024px), (min-width: 700px) and (min-height: 500px) {
+    .ef-top,
+    .ef-tabs {
+      display: none;
+    }
+  }
+
+  .ef-drawer {
+    position: fixed;
+    inset: 0 0 0 auto;
+    width: min(20rem, 86vw);
+    height: 100dvh;
+    max-height: none;
+    max-width: none;
+    margin: 0;
+    padding: 0.875rem 0.75rem calc(1rem + env(safe-area-inset-bottom));
+    border: 0;
+    border-radius: 20px 0 0 20px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: linear-gradient(160deg, rgb(44 33 16 / 0.86), rgb(16 12 7 / 0.92) 45%);
+    backdrop-filter: blur(24px) saturate(1.3);
+    box-shadow: inset 1px 0 0 rgb(255 236 196 / 0.16);
+    color: var(--bone);
+    transform: translateX(100%);
+    transition:
+      transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+      overlay 260ms allow-discrete,
+      display 260ms allow-discrete;
+  }
+
+  .ef-drawer[open] {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    transform: none;
+  }
+
+  @starting-style {
+    .ef-drawer[open] {
+      transform: translateX(100%);
+    }
+  }
+
+  .ef-drawer::backdrop,
+  .ef-dialog::backdrop {
+    background: rgb(6 5 3 / 0.6);
+  }
+
+  .ef-dialog {
+    width: min(34rem, 100vw - 2rem);
+    max-height: calc(100dvh - 2rem);
+    margin: auto;
+    padding: 1.5rem;
+    border: 0;
+    border-radius: 18px;
+    overflow-y: auto;
+    background: linear-gradient(160deg, rgb(48 36 18 / 0.9), rgb(18 14 8 / 0.95) 45%);
+    backdrop-filter: blur(24px) saturate(1.3);
+    box-shadow:
+      0 30px 90px rgb(0 0 0 / 0.6),
+      inset 0 0 0 1px rgb(255 236 196 / 0.14);
+    color: var(--bone);
+  }
+
+  .ef-drawer .ef-nav a,
+  .ef-drawer .ef-nav button {
+    min-height: 2.875rem;
+    font-size: 1rem;
+  }
+
+  /* ---------------------------------------------------------------- type */
+
+  .ef-h1 {
+    font-size: clamp(1.625rem, 1.2rem + 1.5vw, 2.125rem);
+    font-weight: 500;
+    line-height: 1.14;
+    letter-spacing: -0.018em;
+    text-wrap: balance;
+  }
+
+  .ef-h2 {
+    font-size: 1.0625rem;
+    font-weight: 500;
+    line-height: 1.3;
+    letter-spacing: -0.005em;
+  }
+
+  .ef-lead {
+    max-width: 62ch;
+    color: var(--soft);
+    text-wrap: pretty;
+  }
+
+  .ef-dim {
+    color: var(--dim);
+  }
+
+  .ef-small {
+    font-size: 0.8125rem;
+  }
+
+  /* Prices and results: Archivo at its widest */
+  .ef-figure {
+    font-stretch: 118%;
+    font-weight: 500;
+    line-height: 1.05;
+    letter-spacing: -0.012em;
+  }
+
+  .ef-num {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ef-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    color: var(--soft);
+    text-decoration: underline;
+    text-decoration-color: rgb(236 227 207 / 0.28);
+    text-underline-offset: 0.25em;
+    transition:
+      color 160ms ease,
+      text-decoration-color 160ms ease;
+  }
+
+  .ef-link:hover {
+    color: var(--bone);
+    text-decoration-color: var(--gold);
+  }
+
+  .ef-link svg {
+    width: 0.9375rem;
+    height: 0.9375rem;
+  }
+
+  /* ---------------------------------------------------------------- wells: instruments are cut into the glass */
+
+  .ef-well {
+    --soft: #cfc5af;
+    --dim: #a89e89;
+    --up: #7fcbb0;
+    --down: #ef9a88;
+    position: relative;
+    min-width: 0;
+    border-radius: 14px;
+    background: var(--well);
+    padding: 1.125rem;
+    container: well / inline-size;
+  }
+
+  .ef-well-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.25rem 1rem;
+  }
+
+  /* Lists lie on the glass itself, held by thin lines */
+  .ef-rows > * {
+    border-top: 1px solid var(--hair);
+  }
+
+  .ef-rows > :first-child {
+    border-top: 0;
+  }
+
+  .ef-sample {
+    display: inline-block;
+    font-size: 0.75rem;
+    line-height: 1.45;
+    color: var(--dim);
+  }
+
+  .ef-well-head > .ef-sample {
+    white-space: nowrap;
+  }
+
+  /* ---------------------------------------------------------------- controls */
+
+  .ef-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 2.625rem;
+    padding: 0 1.125rem;
+    border-radius: 10px;
+    background: var(--lit);
+    box-shadow: inset 0 1px 0 rgb(255 236 196 / 0.16);
+    color: var(--bone);
+    font-weight: 500;
+    white-space: nowrap;
+    transition:
+      background-color 160ms ease,
+      transform 120ms ease-out;
+  }
+
+  .ef-btn:hover {
+    background: rgb(255 236 196 / 0.2);
+  }
+
+  .ef-btn:active {
+    transform: scale(0.985);
+  }
+
+  .ef-btn--gold {
+    background: var(--gold);
+    color: #17120a;
+  }
+
+  .ef-btn--gold:hover {
+    background: var(--gold-hi);
+  }
+
+  .ef-btn--quiet {
+    background: none;
+    box-shadow: none;
+    color: var(--soft);
+  }
+
+  .ef-btn--quiet:hover {
+    background: rgb(255 236 196 / 0.08);
+    color: var(--bone);
+  }
+
+  .ef-btn:disabled {
+    opacity: 0.5;
+    pointer-events: none;
+  }
+
+  .ef-btn svg {
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+
+  .ef-icon-btn {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 2.375rem;
+    height: 2.375rem;
+    border-radius: 10px;
+    color: var(--soft);
+    transition:
+      background-color 160ms ease,
+      color 160ms ease;
+  }
+
+  .ef-icon-btn:hover {
+    background: rgb(255 236 196 / 0.1);
+    color: var(--bone);
+  }
+
+  .ef-seg {
+    display: inline-flex;
+    padding: 3px;
+    border: 0;
+    border-radius: 11px;
+    background: var(--well);
+  }
+
+  .ef-seg:has([type="checkbox"]) {
+    gap: 3px;
+  }
+
+  .ef-seg label {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-height: 2rem;
+    min-width: 2.75rem;
+    padding: 0 0.75rem;
+    border-radius: 8px;
+    color: var(--soft);
+    font-size: 0.875rem;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      background-color 160ms ease,
+      color 160ms ease;
+  }
+
+  .ef-seg label:hover {
+    color: var(--bone);
+  }
+
+  .ef-seg label:has(:checked) {
+    background: linear-gradient(100deg, rgb(240 217 163 / 0.3), rgb(200 168 101 / 0.16));
+    box-shadow: inset 0 1px 0 rgb(255 236 196 / 0.24);
+    color: #fff4da;
+  }
+
+  .ef-seg label:has(:focus-visible) {
+    outline: 2px solid var(--gold);
+    outline-offset: 2px;
+  }
+
+  .ef-seg input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .ef-field {
+    display: grid;
+    gap: 0.375rem;
+  }
+
+  .ef-field > span:first-child,
+  .ef-field > label {
+    font-size: 0.875rem;
+    color: var(--soft);
+  }
+
+  .ef-input {
+    width: 100%;
+    min-height: 2.75rem;
+    padding: 0.5rem 0.875rem;
+    border: 1px solid rgb(255 236 196 / 0.16);
+    border-radius: 10px;
+    background: rgb(8 6 3 / 0.5);
+    color: var(--bone);
+    font-size: 1rem;
+    transition: border-color 160ms ease;
+  }
+
+  .ef-input::placeholder {
+    color: #a39a86;
+  }
+
+  .ef-input:hover {
+    border-color: rgb(255 236 196 / 0.3);
+  }
+
+  .ef-input:focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 0;
+    border-color: transparent;
+  }
+
+  .ef-input[aria-invalid="true"] {
+    border-color: var(--fall);
+  }
+
+  textarea.ef-input {
+    min-height: 5.5rem;
+    resize: vertical;
+  }
+
+  select.ef-input {
+    appearance: none;
+    padding-right: 2.25rem;
+    background-image: linear-gradient(45deg, transparent 50%, var(--soft) 50%),
+      linear-gradient(-45deg, transparent 50%, var(--soft) 50%);
+    background-position:
+      calc(100% - 19px) 55%,
+      calc(100% - 14px) 55%;
+    background-size: 5px 5px;
+    background-repeat: no-repeat;
+  }
+
+  select.ef-input option {
+    background: #1a1712;
+    color: var(--bone);
+  }
+
+  .ef-hint,
+  .ef-error {
+    font-size: 0.8125rem;
+    color: var(--soft);
+  }
+
+  .ef-error {
+    color: var(--down);
+  }
+
+  .ef-check {
+    appearance: none;
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 1.25rem;
+    height: 1.25rem;
+    border: 1px solid rgb(255 236 196 / 0.4);
+    border-radius: 5px;
+    background: rgb(8 6 3 / 0.5);
+  }
+
+  .ef-check::before {
+    content: "";
+    width: 0.375rem;
+    height: 0.6875rem;
+    margin-top: -0.1875rem;
+    border: solid transparent;
+    border-width: 0 2px 2px 0;
+    rotate: 42deg;
+  }
+
+  .ef-check:checked {
+    border-color: var(--gold);
+    background: var(--gold);
+  }
+
+  .ef-check:checked::before {
+    border-color: #17120a;
+  }
+
+  .ef-check[aria-invalid="true"] {
+    border-color: var(--fall);
+  }
+
+  @media (forced-colors: active) {
+    .ef-check {
+      appearance: auto;
+    }
+  }
+
+  .ef-switch {
+    position: relative;
+    flex: none;
+    width: 2.625rem;
+    height: 1.5rem;
+    border-radius: 999px;
+    background: rgb(255 236 196 / 0.16);
+    transition: background-color 160ms ease;
+  }
+
+  .ef-switch::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--bone);
+    transition: transform 180ms ease;
+  }
+
+  .ef-switch[aria-checked="true"] {
+    background: var(--gold);
+  }
+
+  .ef-switch[aria-checked="true"]::after {
+    transform: translateX(18px);
+    background: #17120a;
+  }
+
+  @media (pointer: coarse) {
+    .ef-seg label {
+      min-height: 2.5rem;
+    }
+
+    .ef-icon-btn {
+      width: 2.75rem;
+      height: 2.75rem;
+    }
+
+    .ef-btn {
+      min-height: 2.875rem;
+    }
+  }
+
+  .ef-up {
+    color: var(--up);
+  }
+
+  .ef-down {
+    color: var(--down);
+  }
+
+  .ef-impact {
+    flex: none;
+    fill: var(--dim);
+  }
+
+  .ef-impact[data-level="3"] {
+    fill: var(--candle);
+  }
+
+  /* ---------------------------------------------------------------- the trading day */
+
+  .ef-day {
+    --step: 32px;
+    --tall: 84px;
+    position: relative;
+    height: calc(var(--step) * 3 + var(--tall) + 58px);
+    margin-top: 24px;
+  }
+
+  .ef-day-hour {
+    position: absolute;
+    top: 0;
+    bottom: 20px;
+    width: 1px;
+    background: rgb(255 236 196 / 0.07);
+  }
+
+  .ef-day-hour span {
+    position: absolute;
+    top: calc(100% + 3px);
+    left: 0;
+    transform: translateX(-50%);
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--dim);
+  }
+
+  .ef-day-hour:first-child span {
+    transform: none;
+  }
+
+  .ef-sheet {
+    position: absolute;
+    height: var(--tall);
+    border-radius: 10px;
+    white-space: nowrap;
+    overflow: hidden;
+    container: sheet / inline-size;
+    background: linear-gradient(180deg, rgb(236 227 207 / 0.17), rgb(236 227 207 / 0.06));
+    box-shadow:
+      inset 0 1px 0 rgb(255 244 218 / 0.3),
+      inset 0 0 0 1px rgb(255 236 196 / 0.06);
+  }
+
+  .ef-sheet[data-open] {
+    background: linear-gradient(180deg, rgb(226 194 124 / 0.62), rgb(200 168 101 / 0.24));
+    box-shadow:
+      inset 0 1px 0 rgb(255 240 204 / 0.85),
+      inset 0 0 0 1px rgb(255 225 160 / 0.2);
+    color: #fff8e8;
+  }
+
+  .ef-sheet-text {
+    position: absolute;
+    top: 0;
+    left: 0;
+    isolation: isolate;
+    padding: 0.4375rem 0.75rem;
+  }
+
+  /* A soft shade behind the name, so it reads on the brightest gold */
+  .ef-sheet[data-open] .ef-sheet-text::before {
+    content: "";
+    position: absolute;
+    inset: 0.125rem 0;
+    z-index: -1;
+    background: rgb(18 12 4 / 0.64);
+    filter: blur(10px);
+  }
+
+  @container sheet (max-width: 80px) {
+    .ef-sheet-hours {
+      display: none;
+    }
+  }
+
+  @container sheet (max-width: 56px) {
+    .ef-sheet-text {
+      display: none;
+    }
+  }
+
+  .ef-sheet-hours {
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--soft);
+  }
+
+  .ef-sheet[data-open] .ef-sheet-hours {
+    color: #f6e8c8;
+  }
+
+  /* Hours that have passed */
+  .ef-sheet-past {
+    position: absolute;
+    inset: 0 auto 0 0;
+    background: rgb(10 8 4 / 0.52);
+  }
+
+  .ef-sheet[data-past] {
+    background: linear-gradient(180deg, rgb(236 227 207 / 0.09), rgb(236 227 207 / 0.03));
+    box-shadow:
+      inset 0 1px 0 rgb(255 244 218 / 0.14),
+      inset 0 0 0 1px rgb(255 236 196 / 0.04);
+    color: var(--dim);
+  }
+
+  .ef-sheet[data-past] .ef-sheet-hours {
+    color: var(--dim);
+  }
+
+  .ef-day-now {
+    position: absolute;
+    top: -6px;
+    bottom: 20px;
+    width: 2px;
+    margin-left: -1px;
+    background: linear-gradient(180deg, var(--candle), rgb(240 217 163 / 0.35));
+    pointer-events: none;
+  }
+
+  .ef-day-now span {
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    translate: var(--nudge, -50%) 0;
+    padding: 0.125rem 0.5rem;
+    border-radius: 6px;
+    background: var(--candle);
+    color: #17120a;
+    font-size: 0.875rem;
+    font-weight: 600;
+    font-stretch: 112%;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ef-mark {
+    position: absolute;
+    bottom: 22px;
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 24px;
+    margin-left: -13px;
+    border-radius: 7px;
+  }
+
+  .ef-mark:hover,
+  .ef-mark[aria-expanded="true"] {
+    background: rgb(255 236 196 / 0.16);
+  }
+
+  .ef-mark[data-past] {
+    opacity: 0.45;
+  }
+
+  .ef-tip {
+    position: absolute;
+    z-index: 5;
+    bottom: calc(100% + 8px);
+    left: 50%;
+    width: max-content;
+    max-width: 17rem;
+    translate: var(--nudge, -50%) 0;
+    padding: 0.625rem 0.75rem;
+    border-radius: 10px;
+    background: rgb(28 22 12 / 0.96);
+    box-shadow:
+      0 12px 32px rgb(0 0 0 / 0.5),
+      inset 0 0 0 1px rgb(255 236 196 / 0.14);
+    color: var(--bone);
+    font-size: 0.875rem;
+    text-align: left;
+    white-space: normal;
+  }
+
+  /* Read out by screen readers on a wide window, and shown to everyone on a phone */
+  .ef-day-list {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  @container well (max-width: 640px) {
+    .ef-day {
+      --step: 25px;
+      --tall: 58px;
+    }
+
+    .ef-sheet {
+      font-size: 0.8125rem;
+      border-radius: 8px;
+    }
+
+    .ef-sheet-text {
+      padding: 0.25rem 0.5rem;
+    }
+
+    .ef-sheet-hours,
+    .ef-day-hour[data-minor] span {
+      display: none;
+    }
+
+    .ef-day-list {
+      position: static;
+      width: auto;
+      height: auto;
+      clip-path: none;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.375rem 1.25rem;
+      margin-top: 0.875rem;
+      font-size: 0.8125rem;
+    }
+
+    .ef-day-list li {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+  }
+
+  /* ---------------------------------------------------------------- ticker */
+
+  .ef-ticker,
+  .ef-ticker-live {
+    order: -1;
+    flex: none;
+    overflow: hidden;
+    border-bottom: 1px solid var(--hair);
+  }
+
+  .ef-ticker-live {
+    height: 58px;
+  }
+
+  @media (min-width: 1024px), (min-width: 700px) and (min-height: 500px) {
+    .ef-ticker,
+    .ef-ticker-live {
+      order: 0;
+      border-top: 1px solid var(--hair);
+      border-bottom: 0;
+    }
+  }
+
+  .ef-ticker {
+    mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
+  }
+
+  .ef-ticker-run {
+    display: flex;
+    width: max-content;
+    animation: ef-ticker 60s linear infinite;
+  }
+
+  .ef-ticker:hover .ef-ticker-run,
+  .ef-ticker[data-still] .ef-ticker-run {
+    animation-play-state: paused;
+  }
+
+  .ef-ticker ul {
+    display: flex;
+    flex: none;
+  }
+
+  .ef-ticker li {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    padding: 0.75rem 2.25rem 0.75rem 0;
+    white-space: nowrap;
+  }
+
+  @keyframes ef-ticker {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
+  /* ---------------------------------------------------------------- live widgets */
+
+  .ef-live {
+    position: relative;
+    min-height: 0;
+  }
+
+  /* The widget's own page is light underneath. Saying so here keeps its background see-through on a dark site. */
+  .ef-live iframe {
+    display: block;
+    border: 0;
+    color-scheme: light;
+  }
+
+  .ef-live .tradingview-widget-container,
+  .ef-live .tradingview-widget-container__widget {
+    height: 100%;
+  }
+
+  .ef-wait {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 0.75rem;
+    text-align: center;
+    color: var(--dim);
+  }
+
+  /* ---------------------------------------------------------------- locked parts */
+
+  .ef-locked {
+    position: relative;
+  }
+
+  .ef-locked > [inert] {
+    filter: blur(5px);
+    opacity: 0.55;
+    mask-image: linear-gradient(180deg, #000 10%, transparent 92%);
+    user-select: none;
+  }
+
+  .ef-meter {
+    height: 6px;
+    border-radius: 3px;
+    background: rgb(255 236 196 / 0.14);
+    overflow: hidden;
+  }
+
+  .ef-meter span {
+    display: block;
+    height: 100%;
+    border-radius: 3px;
+    background: var(--gold);
+  }
+
+  /* ---------------------------------------------------------------- preview bar */
+
+  .ef-preview {
+    display: grid;
+    gap: 0.5rem;
+    padding: 0.75rem;
+    border-radius: 12px;
+    background: rgb(8 6 3 / 0.34);
+    font-size: 0.8125rem;
+    color: var(--soft);
+  }
+
+  .ef-preview .ef-seg {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .ef-preview .ef-seg label {
+    min-height: 1.75rem;
+    padding: 0 0.5rem;
+    font-size: 0.8125rem;
+  }
+
+  /* ---------------------------------------------------------------- calmer versions */
+
+  @media (prefers-reduced-motion: reduce) {
+    .ef-ticker {
+      overflow-x: auto;
+    }
+
+    .ef-ticker-live {
+      display: none;
+    }
+
+    .ef-ticker-run {
+      animation: none;
+    }
+
+    .ef-drawer,
+    .ef-btn,
+    .ef-switch::after {
+      transition: none;
+    }
+
+    .ef-btn:active {
+      transform: none;
+    }
+  }
+
+  @media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+    .ef-scene {
+      --well: #0e0b07;
+      --lit: #2c2517;
+    }
+
+    .ef-flow {
+      display: none;
+    }
+
+    .ef-slab,
+    .ef-scene[data-drawn] .ef-slab {
+      background: #18130c;
+      backdrop-filter: none;
+    }
+
+    .ef-top,
+    .ef-tabs,
+    .ef-drawer,
+    .ef-dialog {
+      background: #18130c;
+      backdrop-filter: none;
+    }
+  }
+
+  /* High contrast mode removes backgrounds, so what is chosen gets a frame */
+  @media (forced-colors: active) {
+    .ef-scene :is([aria-current="page"], [aria-current="true"], [aria-pressed="true"]),
+    .ef-seg label:has(:checked) {
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
+    }
+  }
+}
+
+/* How much of the menu's lower edge fades out. It goes to nothing at the end of the list,
+   and stays at nothing when the whole list fits. */
+@property --ef-fade {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@keyframes ef-fade {
+  from {
+    --ef-fade: 2.5rem;
+  }
+  to {
+    --ef-fade: 0px;
+  }
+}
