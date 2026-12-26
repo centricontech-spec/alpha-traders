@@ -45,7 +45,7 @@ To add an admin, they sign up as a member, then you add their email under **Admi
 
 The site sets itself up when it starts, so no terminal or cron job is needed.
 
-1. The plan must run Node.js web apps. Pick Node 22 or newer. Build command `npm run build`, start `npm start`.
+1. The plan must run Node.js web apps. Pick Node 22. Build command `npm run build`, start `npm start`.
 2. Create a MySQL database in hPanel.
 3. Add these environment variables, then restart the app:
 
