@@ -49,6 +49,9 @@ export function Navbar() {
         </ul>
 
         <div className="flex items-center gap-2">
+          <a href="/login" className="label hidden h-11 items-center whitespace-nowrap px-2 text-bone-dim transition-colors hover:text-gold sm:inline-flex">
+            Sign in
+          </a>
           <a href={site.joinUrl} className="btn btn-gold btn-sm hidden sm:inline-flex">
             Join the Hub
             <ArrowRight className="h-4 w-4" />
@@ -84,6 +87,9 @@ export function Navbar() {
         <a href={site.joinUrl} onClick={() => setOpen(false)} className="btn btn-gold mt-5 w-full">
           Join the Hub
           <ArrowRight className="h-4 w-4" />
+        </a>
+        <a href="/login" className="label mt-2 flex h-11 items-center justify-center text-bone-dim">
+          Sign in
         </a>
       </div>
     </header>

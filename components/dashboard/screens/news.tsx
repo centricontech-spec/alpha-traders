@@ -5,17 +5,20 @@ import { useState } from "react";
 import { socials } from "@/lib/content";
 import { useNow } from "@/lib/dashboard/clock";
 import { useZone } from "@/lib/dashboard/member";
-import { nextEvents, recentHeadlines, type Headline } from "@/lib/dashboard/sample";
+import { useSite } from "@/lib/dashboard/site-data";
+import type { Headline } from "@/lib/dashboard/sample";
 import { clock, duration, shortDate } from "@/lib/dashboard/time";
+import { useLiveDashboard } from "@/lib/live/use-live";
 import { OutsideIcon } from "../icons";
-import { Page, PageHead, Sample, Segmented } from "../ui";
+import { Page, PageHead, Segmented } from "../ui";
 
 const discord = socials.find((s) => s.icon === "discord")?.href ?? "#";
 type Filter = "all" | "XAU" | "USD" | "EUR" | "GBP";
 
 export function NewsScreen() {
   const [about, setAbout] = useState<Filter>("all");
-  const news = recentHeadlines.filter((n) => about === "all" || n.about === about);
+  const { headlines } = useSite();
+  const news = (headlines ?? []).filter((n) => about === "all" || n.about === about);
   const days = [...new Set(news.map((n) => n.date))];
 
   return (
@@ -49,9 +52,7 @@ export function NewsScreen() {
               </ul>
             </section>
           ))}
-          <p>
-            <Sample text="Real headlines from December 2026. New ones will arrive here by themselves once the Discord news bot is connected." />
-          </p>
+          {!news.length && <p className="ef-dim py-3">No headlines to show yet. The same news is posted on Discord.</p>}
         </div>
         <aside className="grid content-start gap-6 max-lg:sm:grid-cols-2">
           <NextBig />
@@ -92,20 +93,29 @@ function Item({ item, big }: { item: Headline; big: boolean }) {
 function NextBig() {
   const now = useNow();
   const zone = useZone();
+  const { data: liveData } = useLiveDashboard();
   if (now === null || !zone) return <div />;
-  const next = nextEvents(now).find((e) => e.impact === 3);
-  if (!next) return null;
+
+  const isLive = Boolean(liveData?.calendar.live);
+  const upcoming = isLive ? (liveData?.calendar.events ?? []).filter((e) => e.at > now) : [];
+  const next = upcoming.find((e) => e.impact === 3) ?? (isLive ? upcoming.find((e) => e.impact === 2) : undefined);
+
   return (
     <section>
       <div className="ef-well-head">
         <h2 className="ef-h2">Next big release</h2>
-        <Sample />
       </div>
-      <p className="ef-figure mt-2 text-[1.75rem]">{duration(next.at - now)}</p>
-      <p className="mt-1">{next.title}</p>
-      <p className="ef-dim ef-small">
-        {shortDate(next.at, zone)}, {clock(next.at, zone)}
-      </p>
+      {next ? (
+        <>
+          <p className="ef-figure mt-2 text-[1.75rem]">{duration(next.at - now)}</p>
+          <p className="mt-1">{next.title}</p>
+          <p className="ef-dim ef-small">
+            {next.currency} · {shortDate(next.at, zone)}, {clock(next.at, zone)}
+          </p>
+        </>
+      ) : (
+        <p className="ef-dim mt-2">{isLive ? "No high-impact release left this week." : "The calendar is not available right now."}</p>
+      )}
       <Link href="/dashboard/calendar" className="ef-link mt-3">
         Open calendar
       </Link>

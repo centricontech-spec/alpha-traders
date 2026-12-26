@@ -1,30 +1,18 @@
-import { curriculum } from "@/lib/content";
+import type { Module } from "./modules";
 import { createStore } from "./store";
 
-// The lessons follow `curriculum` in lib/content.ts, which is still a placeholder.
-// PLACEHOLDER: which modules are open to everyone. Confirm with Junaid.
-const openModules = 2;
-
-export const modules = curriculum.map((m, i) => ({ ...m, id: `m${i + 1}`, prime: i >= openModules }));
-
-export type Module = (typeof modules)[number];
-
-/** Finished lessons, as "m1-3" for module 1, lesson 3. Kept in this browser until accounts exist. */
+/** Finished lessons, by lesson id. Kept in this browser, separately for each account. */
 export const lessonsStore = createStore<string[]>("ef-lessons", []);
 
-export const lessonId = (m: Module, number: number) => `${m.id}-${number}`;
-
-export function nextLesson(done: string[]) {
-  for (const m of modules) {
-    for (let n = 1; n <= m.lessons; n++) {
-      if (!done.includes(lessonId(m, n))) return { id: lessonId(m, n), module: m.title, number: n, of: m.lessons, prime: m.prime };
-    }
-  }
-  const last = modules[modules.length - 1];
-  return { id: lessonId(last, last.lessons), module: last.title, number: last.lessons, of: last.lessons, prime: last.prime };
+/** The first lesson not finished yet, or the last one. null when there are no lessons. */
+export function nextLesson(modules: Module[], done: string[]) {
+  const all = modules.flatMap((m) =>
+    m.lessons.map((l, i) => ({ id: l.id, module: m.title, number: i + 1, of: m.lessons.length, prime: m.prime })),
+  );
+  return all.find((l) => !done.includes(l.id)) ?? all.at(-1) ?? null;
 }
 
-export function progress(done: string[]) {
-  const total = modules.reduce((sum, m) => sum + m.lessons, 0);
-  return { finished: Math.min(done.length, total), total };
+export function progress(modules: Module[], done: string[]) {
+  const ids = modules.flatMap((m) => m.lessons.map((l) => l.id));
+  return { finished: ids.filter((id) => done.includes(id)).length, total: ids.length };
 }

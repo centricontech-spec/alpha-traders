@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { LegalPage } from "@/components/legal-page";
+import { publicLegal } from "@/lib/server/content";
 import { refund } from "@/lib/legal";
 
 export const metadata: Metadata = {
@@ -7,6 +8,6 @@ export const metadata: Metadata = {
   description: refund.description,
 };
 
-export default function Page() {
-  return <LegalPage doc={refund} />;
+export default async function Page() {
+  return <LegalPage doc={await publicLegal("refund-policy")} />;
 }

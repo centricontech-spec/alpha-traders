@@ -70,11 +70,11 @@ export const faq: Answer[] = [
 ];
 
 /** The best answer for a typed question, or null when nothing fits. */
-export function findAnswer(text: string): Answer | null {
+export function findAnswer(text: string, list: Answer[] = faq): Answer | null {
   const words = text.toLowerCase().match(/[a-z]+/g) ?? [];
   let best: Answer | null = null;
   let most = 0;
-  for (const a of faq) {
+  for (const a of list) {
     const score = words.reduce((n, w) => n + (a.words.some((k) => w === k || (k.length > 4 && w.startsWith(k))) ? 1 : 0), 0);
     if (score > most) {
       most = score;

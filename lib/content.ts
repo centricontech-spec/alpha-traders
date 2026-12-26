@@ -6,8 +6,7 @@ export const site = {
   shortName: "EFH",
   trader: "Junaid Rizv",
   tagline: "Read the structure. Find the bias. Manage the risk.",
-  // PLACEHOLDER: replace with the real checkout / signup URL
-  joinUrl: "/#pricing",
+  joinUrl: "/signup",
   whatsappUrl: "https://wa.me/923098601926",
   email: "eliteforexbyrizv@gmail.com",
   address: "House No R696, Area Bufferzone, Sector 15-B, Karachi, Pakistan",

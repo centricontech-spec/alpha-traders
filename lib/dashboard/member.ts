@@ -1,10 +1,10 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { useSite } from "./site-data";
 import { createStore } from "./store";
 
-// Who is looking. Until accounts exist this is a stand-in kept in the browser, changed from the preview bar.
-// When logins are ready, replace the store with the signed-in member that the server sends.
+// Who is looking: the signed-in member, as the server sent them.
 
 export type Member = {
   name: string;
@@ -14,20 +14,17 @@ export type Member = {
   primeUntil: string | null;
 };
 
-export const memberStore = createStore<Member>("ef-member", {
-  name: "",
-  email: "",
-  plan: "free",
-  primeUntil: null,
-});
+const signedOut: Member = { name: "", email: "", plan: "free", primeUntil: null };
 
-export const useMember = memberStore.use;
+export function useMember(): Member {
+  return useSite().member ?? signedOut;
+}
 
 /** Personal settings that stay on this device. An empty time zone means "use the one on this device". */
 export const settingsStore = createStore<{ zone: string; motion: boolean }>("ef-settings", {
   zone: "",
   motion: true,
-});
+}, { perUser: false });
 
 const never = () => () => {};
 const deviceZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
