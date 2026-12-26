@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { TwoStepCode } from "@/components/admin/two-step-code";
 import { Confirm, Head, Input, Table, date, type Search } from "@/components/admin/ui";
 import { requireOwner } from "@/lib/server/auth";
 import { rows } from "@/lib/server/db";
@@ -25,7 +26,10 @@ export default async function Team({ searchParams }: { searchParams: Promise<Sea
               <span className="ef-dim ef-small block">{s.email}</span>
             </td>
             <td>{s.role === "owner" ? "Owner" : "Admin"}</td>
-            <td>{s.totp_on ? "On" : "Not set up"}</td>
+            <td>
+              <span className="block">{s.totp_on ? "On" : "Not set up"}</span>
+              {s.role === "admin" && <TwoStepCode userId={s.id} has={Boolean(s.totp_on)} />}
+            </td>
             <td>{date(s.last_login_at)}</td>
             <td>
               {s.role === "admin" && (

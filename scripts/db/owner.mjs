@@ -35,4 +35,5 @@ if (!/^\S+@\S+\.\S{2,}$/.test(email) || !name || password.length < 12) {
 const db = await mysql.createConnection(process.env.DATABASE_URL);
 await saveOwner(db, { email, name, password });
 await db.end();
+console.log("Two-step login: run npm run two-step, then add OWNER_TOTP_SECRET and restart the site.");
 console.log(`Owner ready: ${email}. Sign in at /login, then set up two-step login.`);

@@ -12,18 +12,8 @@ async function prepareDatabase(attempt = 1) {
     const db = await mysql.createConnection({ uri: process.env.DATABASE_URL, multipleStatements: true });
     try {
       await db.query(schema);
-      const email = process.env.OWNER_EMAIL?.trim().toLowerCase();
-      const password = process.env.OWNER_PASSWORD;
-      if (!email || !password) return;
-      const [owners] = await db.query("SELECT id FROM users WHERE role = 'owner' LIMIT 1");
-      // OWNER_RESET=1 is the way back in after a lost password or phone. Remove it afterwards.
-      if ((owners as unknown[]).length && process.env.OWNER_RESET !== "1") return;
-      if (password.length < 12) {
-        console.error("[start] OWNER_PASSWORD needs at least 12 characters. No Owner was created.");
-        return;
-      }
-      await saveOwner(db, { email, name: process.env.OWNER_NAME?.trim() || "Owner", password });
-      console.log("[start] The Owner account is ready.");
+      await createOwner(db);
+      await applyOwnerTwoStep(db);
     } finally {
       await db.end();
     }
@@ -31,6 +21,44 @@ async function prepareDatabase(attempt = 1) {
     console.error("[start] The database is not ready:", error instanceof Error ? error.message : error);
     if (attempt < 10) setTimeout(() => void prepareDatabase(attempt + 1), 30_000).unref();
   }
+}
+
+async function createOwner(db: mysql.Connection) {
+  const email = process.env.OWNER_EMAIL?.trim().toLowerCase();
+  const password = process.env.OWNER_PASSWORD;
+  if (!email || !password) return;
+  const [owners] = await db.query("SELECT id FROM users WHERE role = 'owner' LIMIT 1");
+  // OWNER_RESET=1 is the way back in after a lost password or phone. Remove it afterwards.
+  if ((owners as unknown[]).length && process.env.OWNER_RESET !== "1") return;
+  if (password.length < 12) {
+    console.error("[start] OWNER_PASSWORD needs at least 12 characters. No Owner was created.");
+    return;
+  }
+  await saveOwner(db, { email, name: process.env.OWNER_NAME?.trim() || "Owner", password });
+  console.log("[start] The Owner account is ready.");
+}
+
+/**
+ * The website never shows the authenticator QR code. The Owner's key is made in private
+ * (npm run two-step) and given to the site as OWNER_TOTP_SECRET.
+ * A new key replaces the old one and signs out every Owner and admin.
+ */
+async function applyOwnerTwoStep(db: mysql.Connection) {
+  const secret = process.env.OWNER_TOTP_SECRET?.replace(/\s/g, "").toUpperCase();
+  if (!secret) return;
+  if (!/^[A-Z2-7]{32}$/.test(secret)) {
+    console.error("[start] OWNER_TOTP_SECRET must be 32 letters and digits (2 to 7). Two-step login was not changed.");
+    return;
+  }
+  const email = process.env.OWNER_EMAIL?.trim().toLowerCase() ?? "";
+  const [changed] = await db.execute<mysql.ResultSetHeader>(
+    `UPDATE users SET totp_secret = ?, totp_on = 1, totp_step = 0
+      WHERE role = 'owner' AND (? = '' OR email = ?) AND (totp_on = 0 OR totp_secret IS NULL OR totp_secret <> ?)`,
+    [secret, email, email, secret],
+  );
+  if (!changed.affectedRows) return;
+  await db.query("DELETE s FROM sessions s JOIN users u ON u.id = s.user_id WHERE u.role <> 'member'");
+  console.log("[start] The Owner's two-step login is set.");
 }
 
 const MINUTE = 60_000;

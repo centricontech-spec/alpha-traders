@@ -14,7 +14,8 @@
     "cron:sentiment": "node scripts/crons/sentiment.mjs",
     "cron:watch": "node scripts/crons/dev-scheduler.mjs",
     "db:setup": "node --env-file-if-exists=.env --env-file-if-exists=.env.local scripts/db/setup.mjs",
-    "db:owner": "node --env-file-if-exists=.env --env-file-if-exists=.env.local scripts/db/owner.mjs"
+    "db:owner": "node --env-file-if-exists=.env --env-file-if-exists=.env.local scripts/db/owner.mjs",
+    "two-step": "node scripts/two-step.mjs"
   },
   "dependencies": {
     "@google/genai": "^3.12.0",

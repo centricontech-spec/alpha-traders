@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { site } from "@/lib/content";
 import { useState, useTransition } from "react";
-import { resetPassword, signIn, signUp, verifyCode, confirmTwoStep, type Result } from "@/app/actions/auth";
+import { resetPassword, signIn, signUp, verifyCode, type Result } from "@/app/actions/auth";
 import { checkEmail, Field, PasswordField, useFields } from "../field";
 
 /** Sends a form to the server, then either shows what it said or loads the next page. */
@@ -183,16 +183,16 @@ export function ResetPasswordForm({ token }: { token?: string }) {
   );
 }
 
-/** The six digits from the authenticator app, at sign in or while setting it up. */
-export function CodeForm({ setup = false }: { setup?: boolean }) {
+/** The six digits from the authenticator app, at sign in. */
+export function CodeForm() {
   const { error, busy, send } = useSend();
   const { values, bind, submit } = useFields({ code: (v) => (/^\s*\d{3}\s?\d{3}\s*$/.test(v) ? "" : "Type the 6 digits.") });
   return (
-    <form noValidate className="mt-5 grid gap-4" onSubmit={submit(() => send(() => (setup ? confirmTwoStep : verifyCode)(values)))}>
+    <form noValidate className="mt-5 grid gap-4" onSubmit={submit(() => send(() => verifyCode(values)))}>
       <Field label="6 digit code" inputMode="numeric" autoComplete="one-time-code" maxLength={7} required {...bind("code")} />
       <Problem text={error} />
       <button type="submit" className="ef-btn ef-btn--gold" disabled={busy}>
-        {setup ? "Turn on two-step login" : "Continue"}
+        Continue
       </button>
     </form>
   );

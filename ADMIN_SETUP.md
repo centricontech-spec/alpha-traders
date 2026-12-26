@@ -21,8 +21,9 @@ You need MySQL 8 or MariaDB 10.4+ (XAMPP includes MariaDB: start "MySQL" in the 
        npm run db:owner
        npm run dev
 
-3. Sign in at http://localhost:3000/login as the Owner. You are asked to set up two-step login with an
-   authenticator app (Google Authenticator or similar). The panel is at http://localhost:3000/admin.
+3. Run `npm run two-step`, scan the QR code with an authenticator app (Google Authenticator or similar),
+   add the printed `OWNER_TOTP_SECRET` line to `.env.local`, and start the site again.
+4. Sign in at http://localhost:3000/login as the Owner. The panel is at http://localhost:3000/admin.
 
 ## Who can do what
 
@@ -38,8 +39,11 @@ To add an admin, they sign up as a member, then you add their email under **Admi
 ## Forgotten password or lost phone
 
 - A member: open their page under **Users** and use **Make a password link**, then send it to them.
-- A member or admin who lost the authenticator: **Reset two-step login** on their page.
-- The Owner: run `npm run db:owner` again with the same email. It sets a new password and removes two-step login.
+- The website never shows the Owner a QR code. A lost phone, or a key someone else may have seen: run
+  `npm run two-step`, replace `OWNER_TOTP_SECRET`, and restart. The old key stops working and every Owner and
+  admin is signed out.
+- An admin's code: under **Admins**, use **Make two-step code** and hand it to them in private.
+- The Owner's password: run `npm run db:owner` again with the same email.
 
 ## On Hostinger
 
@@ -55,12 +59,13 @@ The site sets itself up when it starts, so no terminal or cron job is needed.
    | `OWNER_EMAIL` | The email the Owner signs in with |
    | `OWNER_PASSWORD` | At least 12 characters |
    | `OWNER_NAME` | Optional |
+   | `OWNER_TOTP_SECRET` | The Owner's authenticator key. Make it with `npm run two-step` on your computer. |
    | `geminikey` | For the chart analyzer |
    | `MYFXBOOK_EMAIL`, `MYFXBOOK_PASSWORD` | For retail sentiment |
    | `MYFXBOOK_getcommunitylisting` | Optional, the Myfxbook address |
 
-On start the site creates its tables, and creates the Owner if there is none yet. Sign in at `/login`, set up
-two-step login, then delete `OWNER_PASSWORD` from the variables.
+On start the site creates its tables, creates the Owner if there is none yet, and sets the Owner's two-step
+key. Sign in at `/login` with the password, then the 6-digit code from the authenticator. After that you can delete `OWNER_PASSWORD` from the variables.
 
 Locked out as Owner: set `OWNER_EMAIL`, `OWNER_PASSWORD` and `OWNER_RESET=1`, restart, sign in, then delete
 `OWNER_RESET` and `OWNER_PASSWORD`.

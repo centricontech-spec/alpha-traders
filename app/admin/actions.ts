@@ -1,5 +1,6 @@
 "use server";
 
+import QRCode from "qrcode";
 import { randomBytes } from "node:crypto";
 import { updateTag } from "next/cache";
 import { redirect } from "next/navigation";
@@ -7,6 +8,7 @@ import { legalDocs } from "@/lib/legal";
 import { audit, requireOwner, requireStaff } from "@/lib/server/auth";
 import { CONTENT, getSettings } from "@/lib/server/content";
 import { one, rows, run, transaction } from "@/lib/server/db";
+import { newSecret, otpauth } from "@/lib/server/totp";
 import { newToken, sha, type SessionUser } from "@/lib/server/session";
 
 // Every action checks the role first. A form can be sent by anyone, whatever the page showed them.
@@ -143,6 +145,18 @@ export async function addAdmin(form: FormData) {
   await run("DELETE FROM sessions WHERE user_id = (SELECT id FROM users WHERE email = ?)", [email]);
   await audit(actor, "made admin", email);
   back("/admin/team", "ok", "saved");
+}
+
+/** A new authenticator key for one admin. The QR code is shown to the Owner once, to hand over in private. */
+export async function makeTwoStep(_: { qr?: string; secret?: string }, form: FormData): Promise<{ qr?: string; secret?: string }> {
+  const actor = await requireOwner();
+  const user = await one<{ id: number; email: string }>("SELECT id, email FROM users WHERE id = ? AND role = 'admin'", [id(form)]);
+  if (!user) return {};
+  const secret = newSecret();
+  await run("UPDATE users SET totp_secret = ?, totp_on = 1, totp_step = 0 WHERE id = ?", [secret, user.id]);
+  await run("DELETE FROM sessions WHERE user_id = ?", [user.id]);
+  await audit(actor, "made a two-step code", user.email);
+  return { secret, qr: await QRCode.toDataURL(otpauth(secret, user.email), { margin: 2, width: 220 }) };
 }
 
 export async function removeAdmin(form: FormData) {

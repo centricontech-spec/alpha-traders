@@ -1,12 +1,11 @@
 "use server";
 
-import QRCode from "qrcode";
-import { audit, currentUser, requireUser } from "@/lib/server/auth";
+import { currentUser } from "@/lib/server/auth";
 import { accountsOn, one, run } from "@/lib/server/db";
 import { allowed, callerIp, forget, note } from "@/lib/server/limit";
 import { checkPassword, hashPassword } from "@/lib/server/password.mjs";
 import { createSession, endAllSessions, endSession, passTwoStep, sessionUser, sha, type Role } from "@/lib/server/session";
-import { matchStep, newSecret, otpauth } from "@/lib/server/totp";
+import { matchStep } from "@/lib/server/totp";
 
 /** `go` is where the browser should load next; `error` is said under the form. */
 export type Result = { error?: string; go?: string; done?: string };
@@ -98,31 +97,6 @@ async function takeCode(userId: number, code: string) {
   if (step === null) return false;
   const used = await run("UPDATE users SET totp_step = ? WHERE id = ? AND totp_step < ?", [step, userId, step]);
   return used.affectedRows === 1;
-}
-
-/** Makes the secret for the authenticator app. It counts only after the first code is typed. */
-export async function startTwoStep(): Promise<{ qr: string; secret: string } | null> {
-  const user = await requireUser();
-  if (user.totp_on) return null;
-  const row = await one<{ totp_secret: string | null }>("SELECT totp_secret FROM users WHERE id = ?", [user.id]);
-  const secret = row?.totp_secret ?? newSecret();
-  await run("UPDATE users SET totp_secret = ? WHERE id = ? AND totp_on = 0", [secret, user.id]);
-  return { secret, qr: await QRCode.toDataURL(otpauth(secret, user.email), { margin: 2, width: 220 }) };
-}
-
-export async function confirmTwoStep(input: { code: string }): Promise<Result> {
-  const user = await requireUser();
-  const bucket = `code:${user.id}`;
-  if (!(await allowed(bucket, 6))) return tooMany;
-  if (!(await takeCode(user.id, text(input.code, 12).replace(/\s/g, "")))) {
-    await note(bucket);
-    return { error: "That code is not right. Use the newest one in your app." };
-  }
-  await run("UPDATE users SET totp_on = 1 WHERE id = ?", [user.id]);
-  await passTwoStep();
-  await endAllSessions(user.id, true);
-  await audit(user, "two-step login on");
-  return { go: user.role === "member" ? "/dashboard" : "/admin" };
 }
 
 /** With the one-time link that the team sends. */
