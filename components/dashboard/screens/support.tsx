@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 import { site } from "@/lib/content";
-import { accountsReady } from "@/lib/dashboard/config";
-import { faq, findAnswer, type Answer } from "@/lib/dashboard/faq";
+import { myTickets, writeToTeam, type Ticket } from "@/app/actions/support";
+import { findAnswer, type Answer } from "@/lib/dashboard/faq";
+import { useSite } from "@/lib/dashboard/site-data";
 import { SendIcon } from "../icons";
 import { Page, PageHead } from "../ui";
 
@@ -15,6 +16,7 @@ export function SupportScreen() {
   const [text, setText] = useState("");
   const list = useRef<HTMLDivElement>(null);
   const id = useId();
+  const { faq } = useSite();
 
   useEffect(() => {
     list.current?.scrollTo({ top: list.current.scrollHeight });
@@ -83,7 +85,7 @@ export function SupportScreen() {
               e.preventDefault();
               const question = text.trim();
               if (!question) return;
-              reply(question, findAnswer(question));
+              reply(question, findAnswer(question, faq));
               setText("");
             }}
           >
@@ -115,13 +117,77 @@ export function SupportScreen() {
             Send an email
           </a>
           <p className="ef-small mt-2 break-all text-center text-[color:var(--soft)]">{site.email}</p>
-          {!accountsReady && (
-            <p className="ef-small mt-5 text-[color:var(--soft)]">
-              The chat answers from a fixed list for now. The AI helper comes later, and it will only answer questions about this site.
-            </p>
-          )}
         </aside>
       </div>
+      <Messages />
     </Page>
+  );
+}
+
+/** Messages to a person on the team, and their replies */
+function Messages() {
+  const [tickets, setTickets] = useState<Ticket[] | null>(null);
+  useEffect(() => {
+    myTickets().then(setTickets).catch(() => setTickets([]));
+  }, []);
+  return (
+    <section className="mt-9 max-w-3xl" aria-label="Messages to the team">
+      <h2 className="ef-h2">Send the team a message</h2>
+      <p className="mt-1 text-[color:var(--soft)]">Their reply shows here.</p>
+      <Compose label="Your message" onSent={setTickets} />
+      {tickets?.map((t) => (
+        <details key={t.id} className="ef-well mt-3">
+          <summary className="flex cursor-pointer justify-between gap-4">
+            <span className="min-w-0 truncate">{t.subject}</span>
+            <span className="ef-small flex-none text-[color:var(--soft)]">
+              {t.status === "answered" ? "Answered" : t.status === "closed" ? "Closed" : "Waiting for a reply"}
+            </span>
+          </summary>
+          <ul className="ef-rows mt-3">
+            {t.messages.map((m) => (
+              <li key={m.id} className="py-2.5">
+                <p className="ef-small text-[color:var(--soft)]">{m.staff ? "Elite Forex Hub" : "You"}</p>
+                <p className="whitespace-pre-wrap break-words">{m.body}</p>
+              </li>
+            ))}
+          </ul>
+          <Compose label="Reply" ticket={t.id} onSent={setTickets} />
+        </details>
+      ))}
+    </section>
+  );
+}
+
+function Compose({ label, ticket, onSent }: { label: string; ticket?: number; onSent: (tickets: Ticket[]) => void }) {
+  const [body, setBody] = useState("");
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const id = useId();
+  return (
+    <form
+      className="mt-3 grid justify-items-start gap-2"
+      onSubmit={async (e) => {
+        e.preventDefault();
+        setBusy(true);
+        const result = await writeToTeam({ ticket, body }).catch(() => ({ error: "That did not send. Try again.", tickets: undefined }));
+        setBusy(false);
+        setError(result.error ?? "");
+        if (result.tickets) {
+          setBody("");
+          onSent(result.tickets);
+        }
+      }}
+    >
+      <label htmlFor={id} className="sr-only">
+        {label}
+      </label>
+      <textarea id={id} className="ef-input" placeholder={label} maxLength={2000} required value={body} onChange={(e) => setBody(e.target.value)} />
+      <p role="alert" className="ef-error empty:hidden">
+        {error}
+      </p>
+      <button type="submit" className="ef-btn" disabled={busy}>
+        Send
+      </button>
+    </form>
   );
 }

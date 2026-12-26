@@ -42,3 +42,6 @@ next-env.d.ts
 
 # raw testimonial sources (copied into public/testimonials)
 /testimonials
+
+# caches written by the running site (live data, analyzer limits, sessions)
+/data

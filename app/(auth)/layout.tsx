@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { Gate } from "@/components/dashboard/gate";
+import { Site } from "@/components/dashboard/site";
 import "@/components/dashboard/member.css";
 
 export const metadata: Metadata = {
@@ -8,5 +10,11 @@ export const metadata: Metadata = {
 };
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
-  return <Gate>{children}</Gate>;
+  return (
+    <Suspense>
+      <Site>
+        <Gate>{children}</Gate>
+      </Site>
+    </Suspense>
+  );
 }

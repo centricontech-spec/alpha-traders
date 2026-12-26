@@ -6,10 +6,12 @@ import { sampleOnly } from "@/lib/dashboard/config";
 import { useNow } from "@/lib/dashboard/clock";
 import { lessonsStore, nextLesson, progress } from "@/lib/dashboard/lessons";
 import { useMember, useZone } from "@/lib/dashboard/member";
+import { useSite } from "@/lib/dashboard/site-data";
 import { pairById, pairs, price, timeframeById, timeframes, watching } from "@/lib/dashboard/pairs";
-import { nextEvents, recentHeadlines, sampleCandles, sampleQuotes, sampleVotes } from "@/lib/dashboard/sample";
+import { sampleCandles, sampleQuotes, sampleVotes } from "@/lib/dashboard/sample";
 import { marketNow } from "@/lib/dashboard/sessions";
 import { clock, duration, shortDate } from "@/lib/dashboard/time";
+import { useLiveDashboard } from "@/lib/live/use-live";
 import { Candles } from "../candles";
 import { ChartPicker, chosenChart } from "../chart-picker";
 import { Gauge } from "../gauge";
@@ -53,9 +55,11 @@ export function HomeScreen() {
 function Markets() {
   const { pair: pairId, timeframe: tfId } = watching.use();
   const now = useNow();
+  const { data: liveData } = useLiveDashboard();
   const pair = pairById(pairId);
   const tf = timeframeById(tfId);
   const quote = sampleQuotes[pairId];
+  const sentimentLive = Boolean(liveData?.sentiment.live);
 
   return (
     <section aria-label="Your market" className="mt-8">
@@ -118,7 +122,11 @@ function Markets() {
           )}
         </Well>
 
-        <Well title="Sentiment" className="flex flex-col lg:h-[23rem]" aside={<Sample />}>
+        <Well
+          title="Sentiment"
+          className="flex flex-col lg:h-[23rem]"
+          aside={sentimentLive && <span className="ef-dim ef-small">Myfxbook</span>}
+        >
           <Sentiment chosen={pairId} />
           <p className="ef-dim ef-small mt-auto pt-4">
             What retail traders hold now. It is information, not a signal.
@@ -132,8 +140,11 @@ function Markets() {
 function ComingUp() {
   const now = useNow();
   const zone = useZone();
+  const { data: liveData } = useLiveDashboard();
   if (now === null || !zone) return <div />;
-  const events = nextEvents(now).slice(0, 4);
+
+  const isLive = Boolean(liveData?.calendar.live);
+  const events = isLive ? (liveData?.calendar.events ?? []).filter((e) => e.at > now).slice(0, 4) : [];
 
   return (
     <section aria-labelledby="coming-up">
@@ -141,25 +152,31 @@ function ComingUp() {
         <h2 id="coming-up" className="ef-h2">
           Coming up
         </h2>
-        <Sample text="Sample events" />
+        {isLive && <span className="ef-dim ef-small">Forex Factory</span>}
       </div>
-      <ul className="ef-rows mt-2">
-        {events.map((e) => (
-          <li key={e.id} className="grid grid-cols-[4.25rem_1fr_auto] items-baseline gap-x-3 py-2.5">
-            <span className="ef-num">{clock(e.at, zone)}</span>
-            <span>
-              {e.title}
-              <span className="ef-dim ef-small block">
-                {e.currency}, {e.at - now < 86_400_000 ? `in ${duration(e.at - now)}` : shortDate(e.at, zone)}
+      {events.length > 0 ? (
+        <ul className="ef-rows mt-2">
+          {events.map((e) => (
+            <li key={e.id} className="grid grid-cols-[4.25rem_1fr_auto] items-baseline gap-x-3 py-2.5">
+              <span className="ef-num">{clock(e.at, zone)}</span>
+              <span>
+                {e.title}
+                <span className="ef-dim ef-small block">
+                  {e.currency}, {e.at - now < 86_400_000 ? `in ${duration(e.at - now)}` : shortDate(e.at, zone)}
+                </span>
               </span>
-            </span>
-            <span className="self-center">
-              <ImpactIcon level={e.impact} />
-              <span className="sr-only">{impactName[e.impact]}</span>
-            </span>
-          </li>
-        ))}
-      </ul>
+              <span className="self-center">
+                <ImpactIcon level={e.impact} />
+                <span className="sr-only">{impactName[e.impact]}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="ef-dim mt-3 py-2">
+          {isLive ? "No more scheduled releases left this week. Next week\u2019s calendar loads before Monday\u2019s open." : "The calendar is not available right now."}
+        </p>
+      )}
       <Link href="/dashboard/calendar" className="ef-link mt-2">
         Full calendar
       </Link>
@@ -168,27 +185,31 @@ function ComingUp() {
 }
 
 function Headlines() {
+  const { headlines } = useSite();
   return (
     <section aria-labelledby="headlines">
       <div className="ef-well-head">
         <h2 id="headlines" className="ef-h2">
           Latest headlines
         </h2>
-        <Sample text="From December, until the Discord bot is connected" />
       </div>
-      <ul className="ef-rows mt-2">
-        {recentHeadlines.slice(0, 4).map((n) => (
-          <li key={n.id} className="py-2.5">
-            <a href={n.href} target="_blank" rel="noreferrer" className="group flex items-baseline justify-between gap-4">
-              <span className="text-pretty group-hover:text-[color:var(--candle)]">{n.title}</span>
-              <OutsideIcon className="ef-dim h-3.5 w-3.5 flex-none self-center" />
-            </a>
-            <p className="ef-dim ef-small">
-              {n.source}, {shortDate(Date.parse(n.date), "UTC")}
-            </p>
-          </li>
-        ))}
-      </ul>
+      {headlines ? (
+        <ul className="ef-rows mt-2">
+          {headlines.slice(0, 4).map((n) => (
+            <li key={n.id} className="py-2.5">
+              <a href={n.href} target="_blank" rel="noreferrer" className="group flex items-baseline justify-between gap-4">
+                <span className="text-pretty group-hover:text-[color:var(--candle)]">{n.title}</span>
+                <OutsideIcon className="ef-dim h-3.5 w-3.5 flex-none self-center" />
+              </a>
+              <p className="ef-dim ef-small">
+                {n.source}, {shortDate(Date.parse(n.date), "UTC")}
+              </p>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="ef-dim mt-3 py-2">No headlines yet today.</p>
+      )}
       <Link href="/dashboard/news" className="ef-link mt-2">
         All news
       </Link>
@@ -216,8 +237,10 @@ function AnalyzerDrop() {
 
 function Learn() {
   const done = lessonsStore.use();
-  const next = nextLesson(done);
-  const { finished, total } = progress(done);
+  const { modules } = useSite();
+  const next = nextLesson(modules, done);
+  const { finished, total } = progress(modules, done);
+  if (!next) return null;
   return (
     <Well title={finished ? "Continue learning" : "Start learning"} className="flex flex-col">
       <Link

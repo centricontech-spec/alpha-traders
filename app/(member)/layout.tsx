@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { Shell } from "@/components/dashboard/shell";
+import { Site } from "@/components/dashboard/site";
 import "@/components/dashboard/member.css";
 
 export const metadata: Metadata = {
@@ -9,5 +11,11 @@ export const metadata: Metadata = {
 };
 
 export default function MemberLayout({ children }: { children: React.ReactNode }) {
-  return <Shell>{children}</Shell>;
+  return (
+    <Suspense>
+      <Site signedIn>
+        <Shell>{children}</Shell>
+      </Site>
+    </Suspense>
+  );
 }

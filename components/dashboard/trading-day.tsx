@@ -3,9 +3,10 @@
 import { useEffect, useState } from "react";
 import { useNow } from "@/lib/dashboard/clock";
 import { useZone } from "@/lib/dashboard/member";
-import { sampleEvents, type NewsEvent } from "@/lib/dashboard/sample";
+import type { NewsEvent } from "@/lib/dashboard/sample";
 import { shownDay, windowsFor, type SessionId } from "@/lib/dashboard/sessions";
 import { clock } from "@/lib/dashboard/time";
+import { useLiveDashboard } from "@/lib/live/use-live";
 import { ImpactIcon, impactName } from "./icons";
 
 const HOUR = 3600_000;
@@ -22,11 +23,15 @@ function groupEvents(events: NewsEvent[]) {
   return groups;
 }
 
-/** Says what the marks are, and that they are samples until a calendar feed is connected. */
-const MarksNote = () => (
-  <p className="ef-sample mt-2 flex items-center justify-end gap-1.5">
-    <ImpactIcon level={3} />
-    News by importance, sample times
+/** Says where the marks come from. Without the calendar feed there are no marks. */
+const MarksNote = ({ live }: { live: boolean }) => (
+  <p className="ef-dim ef-small mt-2 flex min-h-[1.45em] items-center justify-end gap-1.5">
+    {live && (
+      <>
+        <ImpactIcon level={3} />
+        News by importance, Forex Factory calendar
+      </>
+    )}
   </p>
 );
 
@@ -34,7 +39,9 @@ const MarksNote = () => (
 export function TradingDay() {
   const now = useNow();
   const zone = useZone();
+  const { data: liveData } = useLiveDashboard();
   const [shown, setShown] = useState<string | null>(null);
+  const calendarLive = Boolean(liveData?.calendar.live);
 
   useEffect(() => {
     if (!shown) return;
@@ -54,7 +61,7 @@ export function TradingDay() {
     return (
       <>
         <div className="ef-day" />
-        <MarksNote />
+        <MarksNote live={calendarLive} />
       </>
     );
 
@@ -64,6 +71,9 @@ export function TradingDay() {
   const windows = windowsFor(day);
   const past = closed ? 0 : at(now);
   const nudge = (p: number) => (p < 8 ? "-12%" : p > 92 ? "-88%" : "-50%");
+  const dayEvents = calendarLive
+    ? (liveData?.calendar.events ?? []).filter((e) => e.at >= day.start && e.at < day.end)
+    : [];
 
   const hours: number[] = [];
   for (let t = day.start; t < day.end; t += HOUR) hours.push(t);
@@ -113,7 +123,7 @@ export function TradingDay() {
           </div>
         )}
 
-        {groupEvents(sampleEvents(day)).map((group) => {
+        {groupEvents(dayEvents).map((group) => {
           const p = at(group[0].at);
           const top = Math.max(...group.map((e) => e.impact)) as 1 | 2 | 3;
           const id = group[0].id;
@@ -166,7 +176,7 @@ export function TradingDay() {
             </li>
           ))}
       </ul>
-      <MarksNote />
+      <MarksNote live={calendarLive} />
     </>
   );
 }

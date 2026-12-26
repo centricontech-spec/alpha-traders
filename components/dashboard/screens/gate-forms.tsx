@@ -1,38 +1,40 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
-import { accountsReady } from "@/lib/dashboard/config";
+import { site } from "@/lib/content";
+import { useState, useTransition } from "react";
+import { resetPassword, signIn, signUp, verifyCode, confirmTwoStep, type Result } from "@/app/actions/auth";
 import { checkEmail, Field, PasswordField, useFields } from "../field";
 
-// These forms check what is typed, and stop there. Nothing is kept or sent until accounts are connected:
-// that is the moment to replace `setDone(true)` with the call to the server.
+/** Sends a form to the server, then either shows what it said or loads the next page. */
+export function useSend() {
+  const [result, setResult] = useState<Result>({});
+  const [busy, start] = useTransition();
+  const send = (work: () => Promise<Result>) =>
+    start(async () => {
+      try {
+        const next = await work();
+        // A full load, so nothing of an earlier account stays on screen
+        if (next.go) window.location.assign(next.go);
+        else setResult(next);
+      } catch {
+        setResult({ error: "That did not work. Check your connection and try again." });
+      }
+    });
+  return { ...result, busy, send };
+}
 
-function NotOpenYet() {
-  const heading = useRef<HTMLHeadingElement>(null);
-  useEffect(() => heading.current?.focus(), []);
+export function Problem({ text }: { text?: string }) {
   return (
-    <>
-      <h1 ref={heading} tabIndex={-1} className="ef-h1 outline-none">
-        Accounts are not open yet
-      </h1>
-      <p className="ef-lead mt-2">Nothing you typed was saved or sent. You can already look around the dashboard.</p>
-      <Link href="/dashboard" className="ef-btn ef-btn--gold mt-6">
-        Open the dashboard
-      </Link>
-    </>
+    <p role="alert" className="ef-error empty:hidden">
+      {text}
+    </p>
   );
 }
 
-/** Said before the form too, so nobody types a password thinking it opens an account. */
-function PreviewNote() {
-  if (accountsReady) return null;
-  return <p className="ef-small mt-3 text-[color:var(--candle)]">Preview only. Nothing you type here is saved or sent.</p>;
-}
-
 export function SignUpForm() {
-  const [done, setDone] = useState(false);
-  const { bind, submit } = useFields({
+  const { error, busy, send } = useSend();
+  const { values, bind, submit } = useFields({
     name: (v) => (v.trim() ? "" : "Type your name."),
     email: checkEmail,
     phone: (v) => (!v.trim() || /^\+?[\d\s()-]{7,20}$/.test(v.trim()) ? "" : "Type the number with its country code, like +92 300 1234567."),
@@ -41,18 +43,18 @@ export function SignUpForm() {
   const [agreed, setAgreed] = useState(false);
   const [asked, setAsked] = useState(false);
 
-  if (done) return <NotOpenYet />;
   return (
     <>
       <h1 className="ef-h1">Create your free account</h1>
       <p className="ef-lead mt-1.5">Live charts, the trading day, news and the basic lessons are free.</p>
-      <PreviewNote />
       <form
         noValidate
         className="mt-5 grid gap-4"
         onSubmit={(e) => {
           setAsked(true);
-          submit(() => agreed && setDone(true))(e);
+          submit(() => {
+            if (agreed) send(() => signUp({ ...values, agreed }));
+          })(e);
         }}
       >
         <Field label="Name" autoComplete="name" maxLength={60} required {...bind("name")} />
@@ -91,7 +93,8 @@ export function SignUpForm() {
             {asked && !agreed ? "Agree to the terms to create your account." : ""}
           </p>
         </div>
-        <button type="submit" className="ef-btn ef-btn--gold mt-1">
+        <Problem text={error} />
+        <button type="submit" className="ef-btn ef-btn--gold mt-1" disabled={busy}>
           Create account
         </button>
       </form>
@@ -106,24 +109,23 @@ export function SignUpForm() {
 }
 
 export function SignInForm() {
-  const [done, setDone] = useState(false);
-  const { bind, submit } = useFields({
+  const { error, busy, send } = useSend();
+  const { values, bind, submit } = useFields({
     email: checkEmail,
     password: (v) => (v ? "" : "Type your password."),
   });
 
-  if (done) return <NotOpenYet />;
   return (
     <>
       <h1 className="ef-h1">Sign in</h1>
-      <PreviewNote />
-      <form noValidate className="mt-5 grid gap-4" onSubmit={submit(() => setDone(true))}>
+      <form noValidate className="mt-5 grid gap-4" onSubmit={submit(() => send(() => signIn(values)))}>
         <Field label="Email" type="email" autoComplete="username" maxLength={120} required {...bind("email")} />
         <PasswordField label="Password" autoComplete="current-password" maxLength={128} required {...bind("password")} />
         <Link href="/reset-password" className="ef-link justify-self-start">
           Forgot your password?
         </Link>
-        <button type="submit" className="ef-btn ef-btn--gold mt-1">
+        <Problem text={error} />
+        <button type="submit" className="ef-btn ef-btn--gold mt-1" disabled={busy}>
           Sign in
         </button>
       </form>
@@ -137,27 +139,61 @@ export function SignInForm() {
   );
 }
 
-export function ResetPasswordForm() {
-  const [done, setDone] = useState(false);
-  const { bind, submit } = useFields({ email: checkEmail });
+export function ResetPasswordForm({ token }: { token?: string }) {
+  const { error, done: saved, busy, send } = useSend();
+  const next = useFields({ password: (v) => (v.length >= 10 ? "" : "Use at least 10 characters.") });
+  const back = (
+    <p className="mt-5">
+      <Link href="/login" className="ef-link">
+        Back to sign in
+      </Link>
+    </p>
+  );
 
-  if (done) return <NotOpenYet />;
+  if (!token) {
+    return (
+      <>
+        <h1 className="ef-h1">Reset your password</h1>
+        <p className="ef-lead mt-1.5">Message the team from the email or number on your account. They send you a link to choose a new password.</p>
+        <a href={site.whatsappUrl} target="_blank" rel="noreferrer" className="ef-btn ef-btn--gold mt-5">
+          Message the team
+        </a>
+        {back}
+      </>
+    );
+  }
   return (
     <>
-      <h1 className="ef-h1">Reset your password</h1>
-      <p className="ef-lead mt-1.5">Type the email of your account. You get a link to choose a new password.</p>
-      <PreviewNote />
-      <form noValidate className="mt-5 grid gap-4" onSubmit={submit(() => setDone(true))}>
-        <Field label="Email" type="email" autoComplete="username" maxLength={120} required {...bind("email")} />
-        <button type="submit" className="ef-btn ef-btn--gold mt-1">
-          Send the link
-        </button>
-      </form>
-      <p className="mt-5">
-        <Link href="/login" className="ef-link">
-          Back to sign in
-        </Link>
-      </p>
+      <h1 className="ef-h1">Choose a new password</h1>
+      {saved ? (
+        <p className="ef-lead mt-3" role="status">
+          {saved}
+        </p>
+      ) : (
+        <form noValidate className="mt-5 grid gap-4" onSubmit={next.submit(() => send(() => resetPassword({ token, password: next.values.password })))}>
+          <PasswordField label="New password" autoComplete="new-password" maxLength={128} required hint="At least 10 characters." {...next.bind("password")} />
+          <Problem text={error} />
+          <button type="submit" className="ef-btn ef-btn--gold" disabled={busy}>
+            Save the new password
+          </button>
+        </form>
+      )}
+      {back}
     </>
+  );
+}
+
+/** The six digits from the authenticator app, at sign in or while setting it up. */
+export function CodeForm({ setup = false }: { setup?: boolean }) {
+  const { error, busy, send } = useSend();
+  const { values, bind, submit } = useFields({ code: (v) => (/^\s*\d{3}\s?\d{3}\s*$/.test(v) ? "" : "Type the 6 digits.") });
+  return (
+    <form noValidate className="mt-5 grid gap-4" onSubmit={submit(() => send(() => (setup ? confirmTwoStep : verifyCode)(values)))}>
+      <Field label="6 digit code" inputMode="numeric" autoComplete="one-time-code" maxLength={7} required {...bind("code")} />
+      <Problem text={error} />
+      <button type="submit" className="ef-btn ef-btn--gold" disabled={busy}>
+        {setup ? "Turn on two-step login" : "Continue"}
+      </button>
+    </form>
   );
 }

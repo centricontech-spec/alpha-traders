@@ -7,12 +7,14 @@ import { useZone } from "@/lib/dashboard/member";
 import { sampleEvents, type Currency, type NewsEvent } from "@/lib/dashboard/sample";
 import { closedReason, shownDay, tradingWeek } from "@/lib/dashboard/sessions";
 import { clock, duration, sameDay, shortDate, zoneCity } from "@/lib/dashboard/time";
+import { useLiveDashboard } from "@/lib/live/use-live";
 import { ImpactIcon, impactName } from "../icons";
 import { LiveCalendar } from "../live-widget";
 import { Page, PageHead, Sample, Segmented } from "../ui";
 
 export function CalendarScreen() {
   const zone = useZone();
+  const { data: liveData } = useLiveDashboard();
   const lead = zone ? `Every time is in your time zone, ${zoneCity(zone)}.` : " ";
   if (!sampleOnly)
     return (
@@ -23,19 +25,20 @@ export function CalendarScreen() {
         </div>
       </Page>
     );
+  const calendarLive = Boolean(liveData?.calendar.live);
   return (
     <Page>
       <PageHead title="News calendar" lead={lead}>
-        <Sample text="Sample week" />
+        {calendarLive ? <span className="ef-dim ef-small">Forex Factory</span> : <Sample text="Sample week" />}
       </PageHead>
-      <Week />
+      <Week liveEvents={calendarLive ? (liveData?.calendar.events ?? []) : null} />
     </Page>
   );
 }
 
 const currencies: Currency[] = ["USD", "EUR", "GBP", "JPY", "CNY"];
 
-function Week() {
+function Week({ liveEvents }: { liveEvents: NewsEvent[] | null }) {
   const now = useNow();
   const zone = useZone();
   const [picked, setPicked] = useState<number | null>(null);
@@ -49,7 +52,9 @@ function Week() {
   const index = picked ?? todayIndex;
   const day = week[index];
   const closed = closedReason(day.date);
-  const all = sampleEvents(day);
+  const eventsForDay = (d: (typeof week)[number]) =>
+    liveEvents ? liveEvents.filter((e) => e.at >= d.start && e.at < d.end) : sampleEvents(d);
+  const all = eventsForDay(day);
   const events = all.filter((e) => e.impact >= Number(least) && !hidden.includes(e.currency));
   const noon = (d: (typeof week)[number]) => d.start + (d.end - d.start) * 0.75;
 
@@ -57,7 +62,7 @@ function Week() {
     <>
       <div className="mt-5 grid grid-cols-5 gap-1.5" role="group" aria-label="Day">
         {week.map((d, i) => {
-          const high = sampleEvents(d).filter((e) => e.impact === 3).length;
+          const high = eventsForDay(d).filter((e) => e.impact === 3).length;
           const [name, ...date] = shortDate(noon(d), zone).split(" ");
           return (
             <button

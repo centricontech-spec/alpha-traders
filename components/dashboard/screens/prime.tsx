@@ -2,27 +2,29 @@
 
 import Link from "next/link";
 import { site } from "@/lib/content";
-import { checksPerDay, primePrice } from "@/lib/dashboard/config";
 import { useMember } from "@/lib/dashboard/member";
+import { useSite } from "@/lib/dashboard/site-data";
 import { longDate } from "@/lib/dashboard/time";
 import { TickIcon } from "../icons";
 import { Page, PageHead } from "../ui";
 
 const message = encodeURIComponent("Hi, I want to join Elite Forex Prime. My account email is: ");
 
-const rows: { name: string; free: string | boolean; prime: string | boolean }[] = [
+const rowsFor = (checks: { free: number; prime: number }): { name: string; free: string | boolean; prime: string | boolean }[] => [
   { name: "Trading day, live charts and technicals", free: true, prime: true },
   { name: "Sentiment, news calendar, live news and FedWatch", free: true, prime: true },
   { name: "Basic lessons", free: true, prime: true },
   { name: "Premium lessons", free: false, prime: true },
   { name: "Your own trade journal", free: false, prime: true },
-  { name: "Chart analyzer", free: `${checksPerDay.free} check a day`, prime: `${checksPerDay.prime} checks a day` },
+  { name: "Chart analyzer", free: `${checks.free} ${checks.free === 1 ? "check" : "checks"} a day`, prime: `${checks.prime} checks a day` },
   { name: "Prime channels on Discord", free: false, prime: true },
 ];
 
 export function PrimeScreen() {
   const { plan, primeUntil } = useMember();
   const member = plan === "prime";
+  const { primePrice, checks } = useSite();
+  const rows = rowsFor(checks);
   return (
     <Page>
       <PageHead
@@ -59,8 +61,7 @@ export function PrimeScreen() {
         {!member && (
           <section className="ef-well !p-6">
             <h2 className="ef-h2">Join Prime</h2>
-            <p className="ef-figure mt-2 text-[2rem]">{primePrice ?? "Price to come"}</p>
-            {!primePrice && <p className="ef-dim ef-small mt-1">Junaid sets the price before launch.</p>}
+            <p className="ef-figure mt-2 text-[2rem]">{primePrice ?? "Ask us for the price"}</p>
             <ol className="ef-rows mt-4 list-inside list-decimal text-[color:var(--soft)] marker:text-gold-hi">
               <li className="py-2.5">Message the team on WhatsApp.</li>
               <li className="py-2.5">Pay the way they show you.</li>

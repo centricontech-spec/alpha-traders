@@ -2,8 +2,10 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { lessonId, lessonsStore, modules, nextLesson, progress, type Module } from "@/lib/dashboard/lessons";
+import { lessonsStore, nextLesson, progress } from "@/lib/dashboard/lessons";
+import type { Module } from "@/lib/dashboard/modules";
 import { useMember } from "@/lib/dashboard/member";
+import { useSite } from "@/lib/dashboard/site-data";
 import { ChevronIcon, LockIcon, PlayIcon, PrimeIcon, TickIcon } from "../icons";
 import { Page, PageHead } from "../ui";
 
@@ -11,22 +13,27 @@ export function LearningScreen() {
   const done = lessonsStore.use();
   const { plan } = useMember();
   const [picked, setPicked] = useState<string | null>(null);
-  const current = picked ?? nextLesson(done).id;
-  const [moduleId, n] = current.split("-");
-  const lessonModule = modules.find((m) => m.id === moduleId) ?? modules[0];
-  const number = Number(n);
-  const locked = lessonModule.prime && plan === "free";
-  const finished = done.includes(current);
-  const { finished: count, total } = progress(done);
+  const { modules } = useSite();
+  const all = modules.flatMap((m) => m.lessons.map((lesson, i) => ({ lesson, lessonModule: m, number: i + 1 })));
+  const current = picked ?? nextLesson(modules, done)?.id;
+  const index = Math.max(0, all.findIndex((x) => x.lesson.id === current));
+  const { finished: count, total } = progress(modules, done);
 
   const toggle = (id: string) => lessonsStore.set((d) => (d.includes(id) ? d.filter((x) => x !== id) : [...d, id]));
+
+  if (!all.length) {
+    return (
+      <Page>
+        <PageHead title="Lessons" lead="No lessons have been added yet." />
+      </Page>
+    );
+  }
+  const { lesson, lessonModule, number } = all[index];
+  const locked = lessonModule.prime && plan === "free";
+  const finished = done.includes(lesson.id);
   const goNext = () => {
-    if (!finished) toggle(current);
-    if (number < lessonModule.lessons) setPicked(lessonId(lessonModule, number + 1));
-    else {
-      const after = modules[modules.indexOf(lessonModule) + 1];
-      if (after) setPicked(lessonId(after, 1));
-    }
+    if (!finished) toggle(lesson.id);
+    if (all[index + 1]) setPicked(all[index + 1].lesson.id);
   };
 
   return (
@@ -44,7 +51,7 @@ export function LearningScreen() {
 
       <div className="mt-6 grid items-start gap-x-8 gap-y-7 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
         <section aria-label="Lesson" className="lg:sticky lg:top-0">
-          <div className="ef-well grid aspect-video place-items-center overflow-hidden !p-6 text-center">
+          <div className={`ef-well grid aspect-video place-items-center overflow-hidden text-center ${!locked && lesson.video ? "!p-0" : "!p-6"}`}>
             {locked ? (
               <div className="grid justify-items-center gap-3">
                 <LockIcon className="h-8 w-8 text-gold-hi" />
@@ -54,18 +61,20 @@ export function LearningScreen() {
                   Upgrade to Prime
                 </Link>
               </div>
+            ) : lesson.video ? (
+              <Video url={lesson.video} title={lesson.title} />
             ) : (
               <div className="grid justify-items-center gap-4">
                 <span className="grid h-16 w-16 place-items-center rounded-full bg-gold text-[#17120a]">
                   <PlayIcon className="h-8 w-8" />
                 </span>
-                <p className="ef-small text-[color:var(--soft)]">Junaid&apos;s recording goes here</p>
+                <p className="ef-small text-[color:var(--soft)]">The video for this lesson is coming soon</p>
               </div>
             )}
           </div>
           <h2 className="mt-4 text-xl font-medium">{lessonModule.title}</h2>
           <p className="ef-dim">
-            Lesson {number} of {lessonModule.lessons}
+            {lesson.title === `Lesson ${number}` ? "" : `${lesson.title} · `}Lesson {number} of {lessonModule.lessons.length}
           </p>
           <p className="ef-lead mt-2">{lessonModule.body}</p>
           {!locked && (
@@ -74,7 +83,7 @@ export function LearningScreen() {
                 {finished ? "Next lesson" : "Finish and go to the next"}
               </button>
               {finished && (
-                <button type="button" className="ef-btn ef-btn--quiet" onClick={() => toggle(current)}>
+                <button type="button" className="ef-btn ef-btn--quiet" onClick={() => toggle(lesson.id)}>
                   Mark as not finished
                 </button>
               )}
@@ -87,7 +96,7 @@ export function LearningScreen() {
             <ModuleRow
               key={m.id}
               module={m}
-              current={current}
+              current={lesson.id}
               done={done}
               locked={m.prime && plan === "free"}
               onPick={setPicked}
@@ -112,7 +121,7 @@ function ModuleRow({
   locked: boolean;
   onPick: (id: string) => void;
 }) {
-  const ids = Array.from({ length: m.lessons }, (_, i) => lessonId(m, i + 1));
+  const ids = m.lessons.map((l) => l.id);
   const finished = ids.filter((id) => done.includes(id)).length;
   const isCurrent = ids.includes(current);
   return (
@@ -127,7 +136,7 @@ function ModuleRow({
           </span>
         ) : (
           <span className="ef-small ef-num text-[color:var(--soft)]">
-            {finished} of {m.lessons}
+            {finished} of {m.lessons.length}
           </span>
         )}
       </summary>
@@ -147,7 +156,7 @@ function ModuleRow({
                     : "bg-[var(--well)] text-[color:var(--soft)] hover:text-bone"
                 }`}
               >
-                Lesson {i + 1}
+                {m.lessons[i].title}
                 {ready && (
                   <>
                     <TickIcon className="h-4 w-4 text-gold-hi" />
@@ -161,4 +170,19 @@ function ModuleRow({
       </ul>
     </details>
   );
+}
+
+/** YouTube and Vimeo links are embedded; an .mp4 link plays directly. */
+function Video({ url, title }: { url: string; title: string }) {
+  const youtube = url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/|live\/))([\w-]{11})/)?.[1];
+  const vimeo = url.match(/vimeo\.com\/(?:video\/)?(\d+)(?:\/([\da-f]+))?/);
+  const embed = youtube
+    ? `https://www.youtube-nocookie.com/embed/${youtube}`
+    : vimeo
+      ? `https://player.vimeo.com/video/${vimeo[1]}${vimeo[2] ? `?h=${vimeo[2]}` : ""}`
+      : null;
+  if (embed) {
+    return <iframe key={embed} src={embed} title={title} className="h-full w-full border-0" allow="fullscreen; picture-in-picture" allowFullScreen />;
+  }
+  return <video key={url} src={url} controls controlsList="nodownload" className="h-full w-full" />;
 }

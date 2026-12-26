@@ -6,23 +6,38 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "cron:all": "node scripts/crons/run-all.mjs",
+    "cron:calendar": "node scripts/crons/calendar.mjs",
+    "cron:fed": "node scripts/crons/fed.mjs",
+    "cron:fedwatch": "node scripts/crons/fedwatch.mjs",
+    "cron:sentiment": "node scripts/crons/sentiment.mjs",
+    "cron:watch": "node scripts/crons/dev-scheduler.mjs",
+    "db:setup": "node --env-file-if-exists=.env --env-file-if-exists=.env.local scripts/db/setup.mjs",
+    "db:owner": "node --env-file-if-exists=.env --env-file-if-exists=.env.local scripts/db/owner.mjs"
   },
   "dependencies": {
+    "@google/genai": "^3.12.0",
     "@gsap/react": "^2.1.2",
     "gsap": "^3.15.0",
+    "mysql2": "^3.27.0",
     "next": "16.5.3",
+    "qrcode": "^1.5.4",
     "react": "19.3.0",
     "react-dom": "19.3.0"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "^4",
     "@types/node": "^20",
+    "@types/qrcode": "^1.5.6",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.5.3",
     "tailwindcss": "^4",
     "typescript": "^5"
+  },
+  "engines": {
+    "node": ">=22.9"
   }
 }

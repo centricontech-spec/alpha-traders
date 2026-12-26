@@ -3,11 +3,10 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useLayoutEffect, useRef } from "react";
-import { accountsReady } from "@/lib/dashboard/config";
 import { settingsStore, useMember } from "@/lib/dashboard/member";
+import { useSite } from "@/lib/dashboard/site-data";
 import { CrossIcon, LockIcon, MoreIcon, PauseIcon, PlayIcon } from "./icons";
 import { accountView, navGroups, navItems, tabItems } from "./nav";
-import { PreviewBar } from "./preview-bar";
 import { Brand, Scene } from "./scene";
 import { Ticker } from "./ticker";
 
@@ -84,6 +83,7 @@ function Account({ path }: { path: string }) {
 
 /** The full menu on a phone */
 function Drawer({ ref, path }: { ref: React.RefObject<HTMLDialogElement | null>; path: string }) {
+  const { member } = useSite();
   // Close when the screen behind it changes
   useLayoutEffect(() => {
     const dialog = ref.current;
@@ -104,7 +104,11 @@ function Drawer({ ref, path }: { ref: React.RefObject<HTMLDialogElement | null>;
         </button>
       </div>
       <Menu path={path} />
-      {!accountsReady && <PreviewBar />}
+      {member?.staff && (
+        <Link href="/admin" className="ef-btn">
+          Admin panel
+        </Link>
+      )}
       <Account path={path} />
     </dialog>
   );
@@ -112,6 +116,7 @@ function Drawer({ ref, path }: { ref: React.RefObject<HTMLDialogElement | null>;
 
 export function Shell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
+  const { member } = useSite();
   const { motion } = settingsStore.use();
   const menu = useRef<HTMLDialogElement>(null);
   const view = navItems.find((i) => i.href === path)?.view ?? accountView;
@@ -135,7 +140,11 @@ export function Shell({ children }: { children: React.ReactNode }) {
           <Brand href="/dashboard" />
           <Menu path={path} />
           <div className="mt-auto grid gap-3">
-            {!accountsReady && <PreviewBar />}
+            {member?.staff && (
+              <Link href="/admin" className="ef-btn">
+                Admin panel
+              </Link>
+            )}
             <Account path={path} />
           </div>
         </aside>

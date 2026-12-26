@@ -4,11 +4,13 @@ import Link from "next/link";
 import { useId, useState } from "react";
 import { socials } from "@/lib/content";
 import { useNow } from "@/lib/dashboard/clock";
-import { accountsReady } from "@/lib/dashboard/config";
-import { memberStore, settingsStore, useMember, useZone } from "@/lib/dashboard/member";
+import { changePassword, signOut, updateProfile } from "@/app/actions/auth";
+import { useSite } from "@/lib/dashboard/site-data";
+import { settingsStore, useMember, useZone } from "@/lib/dashboard/member";
 import { clock, longDate, zoneCity } from "@/lib/dashboard/time";
-import { Field } from "../field";
+import { Field, PasswordField } from "../field";
 import { OutsideIcon } from "../icons";
+import { Problem, useSend } from "./gate-forms";
 import { Page, PageHead, Switch } from "../ui";
 
 const discord = socials.find((s) => s.icon === "discord")?.href ?? "#";
@@ -30,15 +32,16 @@ const zones = [
 export function AccountScreen() {
   const member = useMember();
   const prime = member.plan === "prime";
+  const out = useSend();
   return (
     <Page>
       <PageHead title="Your account" />
       <div className="mt-6 grid items-start gap-x-14 gap-y-10 lg:grid-cols-2">
         <div className="grid gap-9">
-          <Profile />
-          <Link href="/login" className="ef-link justify-self-start" onClick={() => memberStore.set((m) => ({ ...m, name: "", email: "" }))}>
+          <Details />
+          <button type="button" className="ef-link justify-self-start" disabled={out.busy} onClick={() => out.send(signOut)}>
             Sign out
-          </Link>
+          </button>
         </div>
         <div className="grid gap-9">
           <section>
@@ -70,41 +73,59 @@ export function AccountScreen() {
   );
 }
 
-function Profile() {
-  const member = useMember();
-  const [draft, setDraft] = useState<{ name: string; email: string } | null>(null);
-  const [saved, setSaved] = useState(false);
-  const { name, email } = draft ?? member;
-  const edit = (next: Partial<{ name: string; email: string }>) => {
-    setDraft({ name, email, ...next });
-    setSaved(false);
-  };
+/** Name, number and password of a signed-in member */
+function Details() {
+  const member = useSite().member!;
+  const [name, setName] = useState(member.name);
+  const [phone, setPhone] = useState(member.phone);
+  const [current, setCurrent] = useState("");
+  const [next, setNext] = useState("");
+  const profile = useSend();
+  const secret = useSend();
   return (
-    <form
-      className="grid max-w-md gap-4"
-      onSubmit={(e) => {
-        e.preventDefault();
-        memberStore.set((m) => ({ ...m, name: name.trim(), email: email.trim() }));
-        setDraft(null);
-        setSaved(true);
-      }}
-    >
-      <h2 className="ef-h2">Your details</h2>
-      <Field label="Name" autoComplete="name" maxLength={60} value={name} onChange={(e) => edit({ name: e.target.value })} />
-      <Field label="Email" type="email" autoComplete="email" maxLength={120} value={email} onChange={(e) => edit({ email: e.target.value })} />
-      <div className="flex flex-wrap items-center gap-3">
-        <button type="submit" className="ef-btn ef-btn--gold">
-          Save changes
-        </button>
-        <Link href="/reset-password" className="ef-btn ef-btn--quiet">
-          Change password
-        </Link>
-        <span role="status" className="text-[color:var(--soft)]">
-          {saved && "Changes saved"}
-        </span>
-      </div>
-      {!accountsReady && <p className="ef-small text-[color:var(--soft)]">Until accounts are ready, this is only kept in this browser.</p>}
-    </form>
+    <>
+      <form
+        className="grid max-w-md gap-4"
+        onSubmit={(e) => {
+          e.preventDefault();
+          profile.send(() => updateProfile({ name, phone }));
+        }}
+      >
+        <h2 className="ef-h2">Your details</h2>
+        <Field label="Name" autoComplete="name" maxLength={60} required value={name} onChange={(e) => setName(e.target.value)} />
+        <Field label="WhatsApp number (optional)" type="tel" autoComplete="tel" maxLength={20} value={phone} onChange={(e) => setPhone(e.target.value)} />
+        <Field label="Email" type="email" value={member.email} readOnly hint="Message the team to change it." />
+        <Problem text={profile.error} />
+        <div className="flex items-center gap-3">
+          <button type="submit" className="ef-btn ef-btn--gold" disabled={profile.busy}>
+            Save changes
+          </button>
+          <span role="status" className="text-[color:var(--soft)]">
+            {profile.done}
+          </span>
+        </div>
+      </form>
+      <form
+        className="grid max-w-md gap-4"
+        onSubmit={(e) => {
+          e.preventDefault();
+          secret.send(() => changePassword({ current, next }));
+        }}
+      >
+        <h2 className="ef-h2">Change password</h2>
+        <PasswordField label="Current password" autoComplete="current-password" maxLength={128} required value={current} onChange={(e) => setCurrent(e.target.value)} />
+        <PasswordField label="New password" autoComplete="new-password" maxLength={128} required value={next} onChange={(e) => setNext(e.target.value)} />
+        <Problem text={secret.error} />
+        <div className="flex items-center gap-3">
+          <button type="submit" className="ef-btn" disabled={secret.busy}>
+            Change password
+          </button>
+          <span role="status" className="text-[color:var(--soft)]">
+            {secret.done}
+          </span>
+        </div>
+      </form>
+    </>
   );
 }
 

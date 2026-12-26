@@ -1,5 +1,6 @@
+import { publicCurriculum } from "@/lib/server/content";
 import { Backdrop } from "./backdrop";
-import { about, closing, curriculum, daily, mentorship, plans, site, socials } from "@/lib/content";
+import { about, closing, daily, mentorship, plans, site, socials } from "@/lib/content";
 import { ArrowRight, Check, FeatureIcon, SocialIcon } from "./icons";
 
 // Section header used across the page: index number + label on a hairline rule
@@ -99,7 +100,8 @@ export function Daily() {
   );
 }
 
-export function Program() {
+export async function Program() {
+  const curriculum = await publicCurriculum();
   return (
     <section id="program" className="relative isolate overflow-hidden border-t border-line bg-ink-2 py-20 lg:py-28">
       <Backdrop variant="diagonal" />

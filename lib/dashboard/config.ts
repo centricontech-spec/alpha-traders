@@ -1,7 +1,4 @@
-// Switches for the member area, in one place.
-
-/** Turn this on when sign up, sign in and the database are connected. Until then the preview bar shows. */
-export const accountsReady = false;
+// Switches for the member area, in one place. The price and the check limits can be changed in the admin panel.
 
 /**
  * NEXT_PUBLIC_DASHBOARD_PREVIEW=1 draws sample tiles where the live TradingView widgets go.

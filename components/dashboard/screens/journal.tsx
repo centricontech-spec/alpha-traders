@@ -1,7 +1,6 @@
 "use client";
 
 import { useId, useRef, useState } from "react";
-import { accountsReady } from "@/lib/dashboard/config";
 import { inOrder, journalStore, result, sampleTrades, showR, summary, type Trade } from "@/lib/dashboard/journal";
 import { useMember } from "@/lib/dashboard/member";
 import { pairById, pairs, price as showPrice, type PairId } from "@/lib/dashboard/pairs";
@@ -56,11 +55,6 @@ function Empty({ onAdd }: { onAdd: () => void }) {
         <button type="button" className="ef-btn ef-btn--gold" onClick={onAdd}>
           Add a trade
         </button>
-        {!accountsReady && (
-          <button type="button" className="ef-btn" onClick={() => journalStore.set(sampleTrades)}>
-            Fill with sample trades
-          </button>
-        )}
       </div>
     </div>
   );
@@ -106,7 +100,7 @@ function Book({ trades }: { trades: Trade[] }) {
           <TradeRow key={t.id} trade={t} />
         ))}
       </ul>
-      <p className="ef-dim ef-small mt-4">Your trades are kept in this browser until accounts are ready.</p>
+      <p className="ef-dim ef-small mt-4">Your trades are saved on this device.</p>
     </>
   );
 }
