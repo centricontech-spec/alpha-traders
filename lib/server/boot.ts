@@ -51,10 +51,12 @@ async function applyOwnerTwoStep(db: mysql.Connection) {
     return;
   }
   const email = process.env.OWNER_EMAIL?.trim().toLowerCase() ?? "";
+  // Values are only ever compared with columns. MariaDB on shared hosting can refuse a value compared with
+  // a text in the query itself ("Illegal mix of collations").
   const [changed] = await db.execute<mysql.ResultSetHeader>(
     `UPDATE users SET totp_secret = ?, totp_on = 1, totp_step = 0
-      WHERE role = 'owner' AND (? = '' OR email = ?) AND (totp_on = 0 OR totp_secret IS NULL OR totp_secret <> ?)`,
-    [secret, email, email, secret],
+      WHERE role = 'owner'${email ? " AND email = ?" : ""} AND (totp_on = 0 OR totp_secret IS NULL OR totp_secret <> ?)`,
+    email ? [secret, email, secret] : [secret, secret],
   );
   if (!changed.affectedRows) return;
   await db.query("DELETE s FROM sessions s JOIN users u ON u.id = s.user_id WHERE u.role <> 'member'");
