@@ -3,9 +3,11 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { signOut } from "@/app/actions/auth";
+import { useSlider } from "@/components/dashboard/slider";
 
 export function AdminNav({ owner }: { owner: boolean }) {
   const path = usePathname();
+  const nav = useSlider<HTMLElement>('[aria-current="page"]', path);
   const links = [
     ["/admin", "Overview"],
     ["/admin/users", "Users"],
@@ -22,7 +24,7 @@ export function AdminNav({ owner }: { owner: boolean }) {
       : []),
   ];
   return (
-    <nav aria-label="Admin" className="ad-nav">
+    <nav ref={nav} aria-label="Admin" className="ad-nav">
       {links.map(([href, name]) => (
         <Link key={href} href={href} aria-current={(href === "/admin" ? path === href : path.startsWith(href)) ? "page" : undefined}>
           {name}

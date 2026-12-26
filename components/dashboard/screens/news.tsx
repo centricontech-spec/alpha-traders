@@ -39,7 +39,7 @@ export function NewsScreen() {
       </PageHead>
 
       <div className="mt-6 grid gap-x-10 gap-y-8 lg:grid-cols-[minmax(0,1fr)_17rem]">
-        <div className="min-w-0">
+        <div key={about} className="ef-swap min-w-0">
           {days.map((date) => (
             <section key={date} className="mb-7 grid gap-x-6 sm:grid-cols-[6.5rem_minmax(0,1fr)]" aria-label={shortDate(Date.parse(date), "UTC")}>
               <p className="ef-dim pt-3 max-sm:pt-0">{shortDate(Date.parse(date), "UTC")}</p>

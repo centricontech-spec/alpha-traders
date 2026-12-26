@@ -51,44 +51,46 @@ export function LearningScreen() {
 
       <div className="mt-6 grid items-start gap-x-8 gap-y-7 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
         <section aria-label="Lesson" className="lg:sticky lg:top-0">
-          <div className={`ef-well grid aspect-video place-items-center overflow-hidden text-center ${!locked && lesson.video ? "!p-0" : "!p-6"}`}>
-            {locked ? (
-              <div className="grid justify-items-center gap-3">
-                <LockIcon className="h-8 w-8 text-gold-hi" />
-                <p className="max-w-xs text-pretty">This lesson is part of Elite Forex Prime.</p>
-                <Link href="/dashboard/prime" className="ef-btn ef-btn--gold">
-                  <PrimeIcon />
-                  Upgrade to Prime
-                </Link>
-              </div>
-            ) : lesson.video ? (
-              <Video url={lesson.video} title={lesson.title} />
-            ) : (
-              <div className="grid justify-items-center gap-4">
-                <span className="grid h-16 w-16 place-items-center rounded-full bg-gold text-[#17120a]">
-                  <PlayIcon className="h-8 w-8" />
-                </span>
-                <p className="ef-small text-[color:var(--soft)]">The video for this lesson is coming soon</p>
+          <div key={lesson.id} className="ef-swap">
+            <div className={`ef-well grid aspect-video place-items-center overflow-hidden text-center ${!locked && lesson.video ? "!p-0" : "!p-6"}`}>
+              {locked ? (
+                <div className="grid justify-items-center gap-3">
+                  <LockIcon className="h-8 w-8 text-gold-hi" />
+                  <p className="max-w-xs text-pretty">This lesson is part of Elite Forex Prime.</p>
+                  <Link href="/dashboard/prime" className="ef-btn ef-btn--gold">
+                    <PrimeIcon />
+                    Upgrade to Prime
+                  </Link>
+                </div>
+              ) : lesson.video ? (
+                <Video url={lesson.video} title={lesson.title} />
+              ) : (
+                <div className="grid justify-items-center gap-4">
+                  <span className="grid h-16 w-16 place-items-center rounded-full bg-gold text-[#17120a]">
+                    <PlayIcon className="h-8 w-8" />
+                  </span>
+                  <p className="ef-small text-[color:var(--soft)]">The video for this lesson is coming soon</p>
+                </div>
+              )}
+            </div>
+            <h2 className="mt-4 text-xl font-medium">{lessonModule.title}</h2>
+            <p className="ef-dim">
+              {lesson.title === `Lesson ${number}` ? "" : `${lesson.title} · `}Lesson {number} of {lessonModule.lessons.length}
+            </p>
+            <p className="ef-lead mt-2">{lessonModule.body}</p>
+            {!locked && (
+              <div className="mt-4 flex flex-wrap gap-2">
+                <button type="button" className="ef-btn ef-btn--gold" onClick={goNext}>
+                  {finished ? "Next lesson" : "Finish and go to the next"}
+                </button>
+                {finished && (
+                  <button type="button" className="ef-btn ef-btn--quiet" onClick={() => toggle(lesson.id)}>
+                    Mark as not finished
+                  </button>
+                )}
               </div>
             )}
           </div>
-          <h2 className="mt-4 text-xl font-medium">{lessonModule.title}</h2>
-          <p className="ef-dim">
-            {lesson.title === `Lesson ${number}` ? "" : `${lesson.title} · `}Lesson {number} of {lessonModule.lessons.length}
-          </p>
-          <p className="ef-lead mt-2">{lessonModule.body}</p>
-          {!locked && (
-            <div className="mt-4 flex flex-wrap gap-2">
-              <button type="button" className="ef-btn ef-btn--gold" onClick={goNext}>
-                {finished ? "Next lesson" : "Finish and go to the next"}
-              </button>
-              {finished && (
-                <button type="button" className="ef-btn ef-btn--quiet" onClick={() => toggle(lesson.id)}>
-                  Mark as not finished
-                </button>
-              )}
-            </div>
-          )}
         </section>
 
         <div className="ef-rows">
@@ -125,7 +127,7 @@ function ModuleRow({
   const finished = ids.filter((id) => done.includes(id)).length;
   const isCurrent = ids.includes(current);
   return (
-    <details open={isCurrent} className="group">
+    <details open={isCurrent} className="ef-fold group">
       <summary className="flex cursor-pointer items-center gap-3 rounded-md py-3">
         <ChevronIcon className="h-4 w-4 flex-none text-[color:var(--dim)] transition-transform group-open:rotate-90" />
         <span className="flex-1 font-medium">{m.title}</span>

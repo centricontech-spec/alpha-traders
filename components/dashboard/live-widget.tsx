@@ -77,7 +77,7 @@ function LiveWidget({
   }, [kind, name, text, attempt]);
 
   return (
-    <div className="ef-live h-full">
+    <div className="ef-live h-full" data-ready={state === "ready" || undefined}>
       <div ref={box} className="h-full" />
       {state === "loading" && (
         <p className="ef-wait" role="status">

@@ -19,7 +19,7 @@ export function Sentiment({ chosen }: { chosen?: PairId }) {
         if (!entry) return null;
         const { long, short } = entry;
         return (
-          <li key={p.id} className={chosen && chosen !== p.id ? "opacity-65" : ""}>
+          <li key={p.id} className={`transition-opacity duration-300 ${chosen && chosen !== p.id ? "opacity-65" : ""}`}>
             <div className="flex items-baseline justify-between gap-3">
               <span className={chosen === p.id ? "font-medium" : ""}>{p.code}</span>
               <span className="ef-small text-[color:var(--soft)]">

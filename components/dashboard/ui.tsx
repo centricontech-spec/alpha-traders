@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useId, useLayoutEffect, useRef, useState } from "react";
 import { DownIcon, LockIcon, PrimeIcon, UpIcon } from "./icons";
 import { useMember } from "@/lib/dashboard/member";
+import { useSlider } from "./slider";
 
 /** Every screen sits in one of these. On a wide window it scrolls inside the glass. */
 export function Page({ children, fill = false }: { children: React.ReactNode; fill?: boolean }) {
@@ -77,11 +78,12 @@ export function Segmented<T extends string>({
   className?: string;
 }) {
   const name = useId();
+  const box = useSlider<HTMLFieldSetElement>("[data-on]", value);
   return (
-    <fieldset className={`ef-seg ${className}`}>
+    <fieldset ref={box} className={`ef-seg ${className}`}>
       <legend className="sr-only">{label}</legend>
       {options.map((o) => (
-        <label key={o.id} title={o.title}>
+        <label key={o.id} title={o.title} data-on={o.id === value || undefined}>
           <input
             type="radio"
             name={name}

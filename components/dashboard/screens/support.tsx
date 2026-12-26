@@ -55,12 +55,12 @@ export function SupportScreen() {
             </ul>
             {lines.map((l, i) =>
               l.from === "member" ? (
-                <p key={i} className="ml-auto mt-6 w-fit max-w-[80%] rounded-[12px] rounded-br-[4px] bg-[rgb(200_168_101/0.24)] px-3.5 py-2">
+                <p key={i} className="ef-swap ml-auto mt-6 w-fit max-w-[80%] rounded-[12px] rounded-br-[4px] bg-[rgb(200_168_101/0.24)] px-3.5 py-2">
                   <span className="sr-only">You: </span>
                   {l.text}
                 </p>
               ) : (
-                <div key={i} className="mt-3 max-w-[56ch] text-pretty text-[color:var(--soft)]">
+                <div key={i} className="ef-swap mt-3 max-w-[56ch] text-pretty text-[color:var(--soft)]">
                   <p>
                     <span className="sr-only">Elite Forex Hub: </span>
                     {l.text}

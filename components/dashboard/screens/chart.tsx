@@ -72,7 +72,7 @@ function ChartPanel({ panel, alone, onChange }: { panel: Panel; alone: boolean; 
 
   return (
     <section
-      className={`ef-well flex min-h-0 flex-col ${alone ? "ef-fill" : "h-[25rem] lg:h-auto"}`}
+      className={`ef-well ef-swap flex min-h-0 flex-col ${alone ? "ef-fill" : "h-[25rem] lg:h-auto"}`}
       aria-label={`${pair.code}, ${tf.name}`}
     >
       <div className="flex flex-wrap items-center gap-2">

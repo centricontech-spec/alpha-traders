@@ -8,12 +8,14 @@ import { useSite } from "@/lib/dashboard/site-data";
 import { CrossIcon, LockIcon, MoreIcon, PauseIcon, PlayIcon } from "./icons";
 import { accountView, navGroups, navItems, tabItems } from "./nav";
 import { Brand, Scene } from "./scene";
+import { useSlider } from "./slider";
 import { Ticker } from "./ticker";
 
 function Menu({ path }: { path: string }) {
   const { plan } = useMember();
+  const nav = useSlider<HTMLElement>('[aria-current="page"]', path);
   return (
-    <nav aria-label="Dashboard" className="ef-nav">
+    <nav ref={nav} aria-label="Dashboard" className="ef-nav">
       {navGroups.map((group, i) => (
         <div key={group.name ?? i} role={group.name ? "group" : undefined} aria-labelledby={group.name && `ef-group-${i}`}>
           {group.name && (
@@ -119,6 +121,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const { member } = useSite();
   const { motion } = settingsStore.use();
   const menu = useRef<HTMLDialogElement>(null);
+  const tabs = useSlider<HTMLElement>('[aria-current="page"]', path);
   const view = navItems.find((i) => i.href === path)?.view ?? accountView;
 
   return (
@@ -155,7 +158,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
           <Ticker still={!motion} />
         </div>
       </div>
-      <nav aria-label="Main screens" className="ef-tabs">
+      <nav ref={tabs} aria-label="Main screens" className="ef-tabs">
         {tabItems.map(({ href, name, short, icon: Icon }) => (
           <Link key={href} href={href} aria-current={path === href ? "page" : undefined}>
             <Icon />
