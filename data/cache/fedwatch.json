@@ -1,0 +1,50 @@
+{
+  "source": "Polymarket",
+  "updatedAt": 1798224243760,
+  "rate": {
+    "from": 4,
+    "to": 4.25
+  },
+  "meetings": [
+    {
+      "y": 2027,
+      "m": 1,
+      "from": 26,
+      "to": 27,
+      "cut": 1,
+      "hold": 10,
+      "raise": 89,
+      "source": "Polymarket"
+    },
+    {
+      "y": 2027,
+      "m": 3,
+      "from": 16,
+      "to": 17,
+      "cut": 4,
+      "hold": 33,
+      "raise": 63,
+      "source": "Polymarket"
+    },
+    {
+      "y": 2027,
+      "m": 4,
+      "from": 27,
+      "to": 28,
+      "cut": 10,
+      "hold": 64,
+      "raise": 26,
+      "source": "Polymarket"
+    },
+    {
+      "y": 2027,
+      "m": 6,
+      "from": 8,
+      "to": 9,
+      "cut": 6,
+      "hold": 64,
+      "raise": 30,
+      "source": "Polymarket"
+    }
+  ]
+}

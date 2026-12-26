@@ -1,0 +1,131 @@
+{
+  "source": "Federal Reserve Bank of New York & Federal Reserve",
+  "updatedAt": 1798224242887,
+  "rate": {
+    "from": 4,
+    "to": 4.25
+  },
+  "effr": 4.14,
+  "effrDate": "2026-12-23",
+  "last": {
+    "date": "9 December 2026",
+    "text": "Raised by 0.25 points. All 12 members voted for it."
+  },
+  "statement": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm",
+  "calendar": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
+  "fedwatch": "https://www.cmegroup.com/markets/interest-rates/cme-fedwatch-tool.html",
+  "meetings": [
+    {
+      "y": 2026,
+      "m": 1,
+      "fromMonth": 1,
+      "from": 27,
+      "to": 28
+    },
+    {
+      "y": 2026,
+      "m": 3,
+      "fromMonth": 3,
+      "from": 17,
+      "to": 18
+    },
+    {
+      "y": 2026,
+      "m": 4,
+      "fromMonth": 4,
+      "from": 28,
+      "to": 29
+    },
+    {
+      "y": 2026,
+      "m": 6,
+      "fromMonth": 6,
+      "from": 16,
+      "to": 17
+    },
+    {
+      "y": 2026,
+      "m": 7,
+      "fromMonth": 7,
+      "from": 28,
+      "to": 29
+    },
+    {
+      "y": 2026,
+      "m": 9,
+      "fromMonth": 9,
+      "from": 15,
+      "to": 16
+    },
+    {
+      "y": 2026,
+      "m": 10,
+      "fromMonth": 10,
+      "from": 27,
+      "to": 28
+    },
+    {
+      "y": 2026,
+      "m": 12,
+      "fromMonth": 12,
+      "from": 8,
+      "to": 9
+    },
+    {
+      "y": 2027,
+      "m": 1,
+      "fromMonth": 1,
+      "from": 26,
+      "to": 27
+    },
+    {
+      "y": 2027,
+      "m": 3,
+      "fromMonth": 3,
+      "from": 16,
+      "to": 17
+    },
+    {
+      "y": 2027,
+      "m": 4,
+      "fromMonth": 4,
+      "from": 27,
+      "to": 28
+    },
+    {
+      "y": 2027,
+      "m": 6,
+      "fromMonth": 6,
+      "from": 8,
+      "to": 9
+    },
+    {
+      "y": 2027,
+      "m": 7,
+      "fromMonth": 7,
+      "from": 27,
+      "to": 28
+    },
+    {
+      "y": 2027,
+      "m": 9,
+      "fromMonth": 9,
+      "from": 14,
+      "to": 15
+    },
+    {
+      "y": 2027,
+      "m": 10,
+      "fromMonth": 10,
+      "from": 26,
+      "to": 27
+    },
+    {
+      "y": 2027,
+      "m": 11,
+      "fromMonth": 11,
+      "from": 16,
+      "to": 17
+    }
+  ]
+}
