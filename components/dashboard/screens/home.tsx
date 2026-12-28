@@ -81,57 +81,60 @@ function Markets() {
         </Link>
       </div>
 
-      <div className="grid gap-3 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)]">
-        <Well as="div" className="flex h-[23rem] flex-col">
-          {sampleOnly ? (
-            <>
-              <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-                <h2 className="sr-only">{pair.name}</h2>
-                <p className="ef-figure text-[2rem]">{price(quote.price, pair)}</p>
-                <p>
-                  <Change value={quote.change} /> <span className="ef-dim">today</span>
-                </p>
-                <span className="ml-auto">
-                  <Sample />
-                </span>
+      {/* Columns follow the width of the pane, not of the window, so no card gets too narrow to read */}
+      <div className="@container">
+        <div className="grid gap-3 @[36rem]:grid-cols-2 @[62rem]:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)]">
+          <Well as="div" className="flex h-[23rem] flex-col @[36rem]:col-span-2 @[62rem]:col-span-1">
+            {sampleOnly ? (
+              <>
+                <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+                  <h2 className="sr-only">{pair.name}</h2>
+                  <p className="ef-figure text-[2rem]">{price(quote.price, pair)}</p>
+                  <p>
+                    <Change value={quote.change} /> <span className="ef-dim">today</span>
+                  </p>
+                  <span className="ml-auto">
+                    <Sample />
+                  </span>
+                </div>
+                {now !== null && (
+                  <Candles
+                    className="mt-3 flex-1"
+                    pair={pair}
+                    minutes={tf.minutes}
+                    candles={sampleCandles(pairId, tfId, tf.minutes, now)}
+                  />
+                )}
+              </>
+            ) : (
+              <LiveChart pair={pairId} timeframe={tfId} tools={false} />
+            )}
+          </Well>
+
+          <Well title="Technicals" className="flex h-[23rem] flex-col" aside={sampleOnly && <Sample />}>
+            {sampleOnly ? (
+              <>
+                <Gauge votes={sampleVotes[pairId][tfId]} />
+                <p className="ef-dim ef-small mt-auto text-center">26 indicators, {tf.name} chart</p>
+              </>
+            ) : (
+              <div className="min-h-0 flex-1">
+                <LiveGauge pair={pairId} timeframe={tfId} />
               </div>
-              {now !== null && (
-                <Candles
-                  className="mt-3 flex-1"
-                  pair={pair}
-                  minutes={tf.minutes}
-                  candles={sampleCandles(pairId, tfId, tf.minutes, now)}
-                />
-              )}
-            </>
-          ) : (
-            <LiveChart pair={pairId} timeframe={tfId} tools={false} />
-          )}
-        </Well>
+            )}
+          </Well>
 
-        <Well title="Technicals" className="flex h-[23rem] flex-col" aside={sampleOnly && <Sample />}>
-          {sampleOnly ? (
-            <>
-              <Gauge votes={sampleVotes[pairId][tfId]} />
-              <p className="ef-dim ef-small mt-auto text-center">26 indicators, {tf.name} chart</p>
-            </>
-          ) : (
-            <div className="min-h-0 flex-1">
-              <LiveGauge pair={pairId} timeframe={tfId} />
-            </div>
-          )}
-        </Well>
-
-        <Well
-          title="Sentiment"
-          className="flex flex-col lg:h-[23rem]"
-          aside={sentimentLive && <span className="ef-dim ef-small">Myfxbook</span>}
-        >
-          <Sentiment chosen={pairId} />
-          <p className="ef-dim ef-small mt-auto pt-4">
-            What retail traders hold now. It is information, not a signal.
-          </p>
-        </Well>
+          <Well
+            title="Sentiment"
+            className="flex flex-col @[36rem]:h-[23rem]"
+            aside={sentimentLive && <span className="ef-dim ef-small">Myfxbook</span>}
+          >
+            <Sentiment chosen={pairId} />
+            <p className="ef-dim ef-small mt-auto pt-4">
+              What retail traders hold now. It is information, not a signal.
+            </p>
+          </Well>
+        </div>
       </div>
     </section>
   );
