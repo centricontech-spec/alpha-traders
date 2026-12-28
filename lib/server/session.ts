@@ -24,10 +24,10 @@ export type SessionUser = {
   mfa_ok: number;
 };
 
-export async function createSession(userId: number, role: Role, mfaOk: boolean) {
+export async function createSession(userId: number, mfaOk: boolean) {
   const token = newToken();
-  // Staff sessions are short. Members stay signed in for a month.
-  const expires = new Date(Date.now() + (role === "member" ? 30 * 24 : 12) * HOUR);
+  // Stays signed in for a day, also after the browser is closed. Then sign in again.
+  const expires = new Date(Date.now() + 24 * HOUR);
   await run("INSERT INTO sessions (token_hash, user_id, mfa_ok, expires_at) VALUES (?, ?, ?, ?)", [
     sha(token),
     userId,

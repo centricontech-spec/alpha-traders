@@ -9,6 +9,7 @@ import { audit, requireOwner, requireStaff } from "@/lib/server/auth";
 import { CONTENT, getSettings } from "@/lib/server/content";
 import { one, rows, run, transaction } from "@/lib/server/db";
 import { newSecret, otpauth } from "@/lib/server/totp";
+import { sweepVideos } from "@/lib/server/videos";
 import { newToken, sha, type SessionUser } from "@/lib/server/session";
 
 // Every action checks the role first. A form can be sent by anyone, whatever the page showed them.
@@ -251,6 +252,8 @@ export async function remove(form: FormData) {
     if (row?.src.startsWith("/uploads/")) await run("DELETE FROM uploads WHERE name = ?", [row.src.slice("/uploads/".length)]);
   }
   await run(`DELETE FROM ${table} WHERE id = ?`, [rowId]);
+  // The database forgot the videos with the lessons; this removes their files
+  if (table === "lessons" || table === "modules") await sweepVideos();
   await changed(actor, `deleted from ${table}`, `id ${rowId}`);
   back(to, "ok", "deleted");
 }
@@ -384,7 +387,8 @@ export async function saveSettings(form: FormData) {
   const prime = whole(form, "prime", 1000);
   const currency = text(form, "currency", 3).toUpperCase();
   if (free === null || prime === null || !/^[A-Z]{3}$/.test(currency)) back("/admin/settings", "error", "check");
-  await writeSetting("general", { primePrice: text(form, "price", 40) || null, checks: { free, prime }, currency });
+  const mentorshipPrice = text(form, "mentorship", 40) || null;
+  await writeSetting("general", { primePrice: text(form, "price", 40) || null, mentorshipPrice, checks: { free, prime }, currency });
   await changed(actor, "changed settings", `free ${free}, Prime ${prime}`);
   back("/admin/settings", "ok", "saved");
 }

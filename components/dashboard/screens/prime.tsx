@@ -7,6 +7,7 @@ import { useSite } from "@/lib/dashboard/site-data";
 import { longDate } from "@/lib/dashboard/time";
 import { TickIcon } from "../icons";
 import { Page, PageHead } from "../ui";
+import "../account.css";
 
 const message = encodeURIComponent("Hi, I want to join Elite Forex Prime. My account email is: ");
 
@@ -23,7 +24,7 @@ const rowsFor = (checks: { free: number; prime: number }): { name: string; free:
 export function PrimeScreen() {
   const { plan, primeUntil } = useMember();
   const member = plan === "prime";
-  const { primePrice, checks } = useSite();
+  const { primePrice, mentorshipPrice, checks } = useSite();
   const rows = rowsFor(checks);
   return (
     <Page>
@@ -58,10 +59,11 @@ export function PrimeScreen() {
           </tbody>
         </table>
 
+        <div className="grid gap-4">
         {!member && (
           <section className="ef-well !p-6">
             <h2 className="ef-h2">Join Prime</h2>
-            <p className="ef-figure mt-2 text-[2rem]">{primePrice ?? "Ask us for the price"}</p>
+            <p className="ef-figure ef-price mt-2 text-[2rem]">{primePrice ?? "Ask us for the price"}</p>
             <ol className="ef-rows mt-4 list-inside list-decimal text-[color:var(--soft)] marker:text-gold-hi">
               <li className="py-2.5">Message the team on WhatsApp.</li>
               <li className="py-2.5">Pay the way they show you.</li>
@@ -78,6 +80,15 @@ export function PrimeScreen() {
             </p>
           </section>
         )}
+          <section className="ef-well !p-6">
+            <h2 className="ef-h2">One-on-one mentorship</h2>
+            {mentorshipPrice && <p className="ef-figure ef-price mt-2 text-[2rem]">{mentorshipPrice}</p>}
+            <p className="mt-2 text-[color:var(--soft)]">Everything in Prime for 2 months, plus one-on-one mentorship in a batch.</p>
+            <Link href="/dashboard/mentorship" className="ef-btn mt-4 w-full">
+              See the next batch
+            </Link>
+          </section>
+        </div>
       </div>
       <p className="ef-small mt-9 max-w-[70ch] text-[color:var(--soft)]">
         Prime is for learning. It is not financial advice, and it does not promise any result. Trading gold and forex can lose you money.

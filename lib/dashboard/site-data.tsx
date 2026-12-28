@@ -3,7 +3,7 @@
 import { createContext, use } from "react";
 import type { Answer } from "./faq";
 import { faq } from "./faq";
-import { checksPerDay, primePrice } from "./config";
+import { checksPerDay, mentorshipPrice, primePrice } from "./config";
 import { staticModules, type Module } from "./modules";
 import type { Member } from "./member";
 import type { Headline } from "./sample";
@@ -16,6 +16,7 @@ export type SiteData = {
   faq: Answer[];
   headlines: Headline[] | null;
   primePrice: string | null;
+  mentorshipPrice: string | null;
   checks: { free: number; prime: number };
 };
 
@@ -26,6 +27,7 @@ export const emptyData: SiteData = {
   faq,
   headlines: null,
   primePrice,
+  mentorshipPrice,
   checks: checksPerDay,
 };
 

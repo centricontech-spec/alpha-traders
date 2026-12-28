@@ -1,8 +1,10 @@
 "use server";
 
 import { currentUser } from "@/lib/server/auth";
+import { sendConfirmLink } from "@/lib/server/confirm";
 import { accountsOn, one, run } from "@/lib/server/db";
 import { allowed, callerIp, forget, note } from "@/lib/server/limit";
+import { mailOn } from "@/lib/server/mail";
 import { checkPassword, hashPassword } from "@/lib/server/password.mjs";
 import { createSession, endAllSessions, endSession, passTwoStep, sessionUser, sha, type Role } from "@/lib/server/session";
 import { matchStep } from "@/lib/server/totp";
@@ -37,7 +39,18 @@ export async function signUp(input: { name: string; email: string; phone: string
     await hashPassword(secret),
   ]);
   if (!made.affectedRows) return { error: "There is already an account with this email. Sign in instead." };
-  await createSession(made.insertId, "member", true);
+  // With a mailbox set up, the account opens only from the link we email
+  if (mailOn()) {
+    try {
+      await sendConfirmLink(made.insertId, email);
+    } catch (error) {
+      console.error("[mail] Could not send a confirm link:", error instanceof Error ? error.message : error);
+      await run("DELETE FROM users WHERE id = ?", [made.insertId]);
+      return { error: "We could not send the confirmation email. Check the address and try again." };
+    }
+    return { done: `We sent a link to ${email}. Open it to finish creating your account. Check spam if you do not see it.` };
+  }
+  await createSession(made.insertId, true);
   await run("UPDATE users SET last_login_at = UTC_TIMESTAMP() WHERE id = ?", [made.insertId]);
   return { go: "/dashboard" };
 }
@@ -61,9 +74,21 @@ export async function signIn(input: { email: string; password: string }): Promis
     return { error: "That email and password do not match." };
   }
   if (user.blocked) return { error: "This account is blocked. Message the team." };
+  if (mailOn() && (await one("SELECT user_id FROM email_pending WHERE user_id = ?", [user.id]))) {
+    const bucket = `confirm:${user.id}`;
+    if (!(await allowed(bucket, 3))) return { error: "Confirm your email first. Use the link we sent you." };
+    await note(bucket);
+    try {
+      await sendConfirmLink(user.id, email);
+    } catch (error) {
+      console.error("[mail] Could not send a confirm link:", error instanceof Error ? error.message : error);
+      return { error: "Confirm your email first. We could not send a new link just now, so try again later." };
+    }
+    return { error: "Confirm your email first. We sent you a new link." };
+  }
   await forget(byEmail);
   await endSession();
-  await createSession(user.id, user.role, !user.totp_on);
+  await createSession(user.id, !user.totp_on);
   await run("UPDATE users SET last_login_at = UTC_TIMESTAMP() WHERE id = ?", [user.id]);
   if (user.totp_on) return { go: "/login/verify" };
   return { go: user.role === "member" ? "/dashboard" : "/two-step" };
@@ -99,6 +124,25 @@ async function takeCode(userId: number, code: string) {
   return used.affectedRows === 1;
 }
 
+/** From the link in the confirmation email. A button, so that mail scanners opening the link do nothing. */
+export async function confirmEmail(input: { token: string }): Promise<Result> {
+  if (!accountsOn()) return closed;
+  const bucket = `confirm-ip:${await callerIp()}`;
+  if (!(await allowed(bucket, 20))) return tooMany;
+  await note(bucket);
+  const user = await one<{ id: number; blocked: number; totp_on: number }>(
+    `SELECT u.id, u.blocked, u.totp_on FROM email_pending p JOIN users u ON u.id = p.user_id
+      WHERE p.token_hash = ? AND p.expires_at > UTC_TIMESTAMP()`,
+    [sha(text(input.token, 100))],
+  );
+  if (!user || user.blocked) return { error: "This link no longer works. Sign in to get a new one." };
+  await run("DELETE FROM email_pending WHERE user_id = ?", [user.id]);
+  await run("INSERT IGNORE INTO email_confirmed (user_id) VALUES (?)", [user.id]);
+  await createSession(user.id, !user.totp_on);
+  await run("UPDATE users SET last_login_at = UTC_TIMESTAMP() WHERE id = ?", [user.id]);
+  return { go: user.totp_on ? "/login/verify" : "/dashboard" };
+}
+
 /** With the one-time link that the team sends. */
 export async function resetPassword(input: { token: string; password: string }): Promise<Result> {
   if (!accountsOn()) return closed;
@@ -116,6 +160,8 @@ export async function resetPassword(input: { token: string; password: string }):
   if (!row || !taken) return { error: "This link is old or was used already. Ask the team for a new one." };
   await run("UPDATE users SET password_hash = ? WHERE id = ?", [await hashPassword(secret), row.user_id]);
   await run("DELETE FROM sessions WHERE user_id = ?", [row.user_id]);
+  // The team handed them this link, so an unconfirmed address no longer holds them out
+  await run("DELETE FROM email_pending WHERE user_id = ?", [row.user_id]);
   return { done: "Your password is changed. You can sign in with it now." };
 }
 

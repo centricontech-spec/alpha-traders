@@ -5,6 +5,7 @@ import {
   HomeIcon,
   JournalIcon,
   LessonsIcon,
+  MentorIcon,
   NewsIcon,
   PrimeIcon,
   RateIcon,
@@ -53,6 +54,7 @@ export const navGroups: { name?: string; items: NavItem[] }[] = [
     items: [
       { href: "/dashboard/learning", name: "Lessons", icon: LessonsIcon, view: { x: 0.12, y: 0.24 } },
       { href: "/dashboard/journal", name: "Journal", icon: JournalIcon, prime: true, view: { x: 0.24, y: 0.34 } },
+      { href: "/dashboard/mentorship", name: "Mentorship", icon: MentorIcon, prime: true, view: { x: 0.06, y: 0.4 } },
     ],
   },
   {

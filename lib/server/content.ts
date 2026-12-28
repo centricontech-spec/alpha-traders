@@ -3,7 +3,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import fs from "node:fs";
 import path from "node:path";
 import { curriculum } from "@/lib/content";
-import { checksPerDay, primePrice } from "@/lib/dashboard/config";
+import { checksPerDay, mentorshipPrice, primePrice } from "@/lib/dashboard/config";
 import { faq as staticFaq, type Answer } from "@/lib/dashboard/faq";
 import { staticModules, type Module } from "@/lib/dashboard/modules";
 import type { Headline } from "@/lib/dashboard/sample";
@@ -18,6 +18,7 @@ export const CONTENT = "content";
 
 export type Settings = {
   primePrice: string | null;
+  mentorshipPrice: string | null;
   checks: { free: number; prime: number };
   currency: string;
 };
@@ -30,7 +31,8 @@ export async function readSetting<T>(name: string): Promise<T | null> {
 
 export async function getSettings(): Promise<Settings> {
   const saved = await readSetting<Partial<Settings>>("general");
-  return { primePrice, checks: checksPerDay, currency: "USD", ...saved };
+  // A price saved empty before these had a value falls back to it
+  return { checks: checksPerDay, currency: "USD", ...saved, primePrice: saved?.primePrice ?? primePrice, mentorshipPrice: saved?.mentorshipPrice ?? mentorshipPrice };
 }
 
 const testimonialFiles = () => {
@@ -75,7 +77,7 @@ export async function seedContent() {
   });
 }
 
-type LessonRow = { id: number; module_id: number; title: string; video_url: string };
+type LessonRow = { id: number; module_id: number; title: string; video_url: string; file: string | null };
 type ModuleRow = { id: number; title: string; body: string; prime: number };
 
 /** The lessons as one visitor may see them: videos of locked modules never leave the server. */
@@ -83,7 +85,9 @@ export async function getModules(prime: boolean): Promise<Module[]> {
   if (!accountsOn() || !(await isSeeded())) return staticModules;
   const [modules, lessons] = await Promise.all([
     rows<ModuleRow>("SELECT id, title, body, prime FROM modules WHERE published = 1 ORDER BY position, id"),
-    rows<LessonRow>("SELECT id, module_id, title, video_url FROM lessons ORDER BY position, id"),
+    rows<LessonRow>(
+      "SELECT l.id, l.module_id, l.title, l.video_url, v.file FROM lessons l LEFT JOIN lesson_videos v ON v.lesson_id = l.id ORDER BY l.position, l.id",
+    ),
   ]);
   return modules
     .map((m) => ({
@@ -93,7 +97,12 @@ export async function getModules(prime: boolean): Promise<Module[]> {
       prime: Boolean(m.prime),
       lessons: lessons
         .filter((l) => l.module_id === m.id)
-        .map((l) => ({ id: `l${l.id}`, title: l.title, video: m.prime && !prime ? "" : l.video_url })),
+        // An uploaded file wins over a link. The part after ? changes when the file does.
+        .map((l) => ({
+          id: `l${l.id}`,
+          title: l.title,
+          video: m.prime && !prime ? "" : l.file ? `/api/video/${l.id}?v=${l.file.slice(0, 8)}` : l.video_url,
+        })),
     }))
     .filter((m) => m.lessons.length > 0);
 }

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { RowTools } from "@/components/admin/rows";
+import { VideoUpload } from "@/components/admin/video-upload";
 import { Area, Check, Head, Input, type Search } from "@/components/admin/ui";
 import { requireStaff } from "@/lib/server/auth";
 import { rows } from "@/lib/server/db";
@@ -8,19 +9,26 @@ import { saveLesson, saveModule } from "../actions";
 export const metadata: Metadata = { title: "Courses" };
 
 type Module = { id: number; title: string; body: string; prime: number; published: number };
-type Lesson = { id: number; module_id: number; title: string; video_url: string };
+type Lesson = { id: number; module_id: number; title: string; video_url: string; bytes: number | null };
 
 export default async function Courses({ searchParams }: { searchParams: Promise<Search> }) {
   await requireStaff();
   const [modules, lessons] = await Promise.all([
     rows<Module>("SELECT * FROM modules ORDER BY position, id"),
-    rows<Lesson>("SELECT id, module_id, title, video_url FROM lessons ORDER BY position, id"),
+    rows<Lesson>(
+      "SELECT l.id, l.module_id, l.title, l.video_url, v.bytes FROM lessons l LEFT JOIN lesson_videos v ON v.lesson_id = l.id ORDER BY l.position, l.id",
+    ),
   ]);
   const back = "/admin/courses";
+  const stored = lessons.reduce((sum, l) => sum + Number(l.bytes ?? 0), 0);
 
   return (
     <>
       <Head title="Courses" lead="Modules and lessons, in the order members see them." search={await searchParams} />
+      <p className="ef-small ef-dim mt-3">
+        Upload an MP4 or WebM to a lesson, or paste a link. An uploaded video is shown instead of the link, and only to signed-in members who may
+        watch that lesson. Uploaded videos use {stored < 1e9 ? `${Math.ceil(stored / 1e6)} MB` : `${(stored / 1e9).toFixed(1)} GB`} of your hosting space.
+      </p>
       {modules.map((m) => {
         const inside = lessons.filter((l) => l.module_id === m.id);
         return (
@@ -46,6 +54,7 @@ export default async function Courses({ searchParams }: { searchParams: Promise<
                       <input className="ef-input !w-72" name="video" type="url" defaultValue={l.video_url} aria-label="Video link" placeholder="Video link" maxLength={500} />
                       <button className="ef-btn">Save</button>
                     </form>
+                    <VideoUpload lesson={l.id} title={l.title} bytes={l.bytes === null ? null : Number(l.bytes)} />
                     <RowTools table="lessons" id={l.id} group={m.id} back={back} />
                   </li>
                 ))}

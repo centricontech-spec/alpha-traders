@@ -31,6 +31,7 @@ export async function Site({ children, signedIn = false }: { children: React.Rea
       faq,
       headlines,
       primePrice: settings.primePrice,
+      mentorshipPrice: settings.mentorshipPrice,
       checks: settings.checks,
     };
   }

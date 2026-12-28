@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useNow } from "@/lib/dashboard/clock";
 import { useZone } from "@/lib/dashboard/member";
@@ -19,18 +20,31 @@ export function Gate({ children }: { children: React.ReactNode }) {
   const zone = useZone();
   const market = now !== null && zone ? marketNow(now, zone) : null;
 
+  // Sign-up is just the name and the form
+  const solo = path === "/signup";
+
   return (
     <Scene view={views[path] ?? views["/signup"]}>
-      <div className="ef-slab ef-gate" data-glass="">
-        <aside className="ef-gate-side" data-glass-side="">
-          <Brand href="/" />
-          <div className="ef-gate-market">
-            <p className="ef-h1">{market?.title}</p>
-            <p className="mt-2 text-pretty text-[color:var(--soft)]">{market?.next}</p>
-          </div>
-        </aside>
+      <div className={`ef-slab ef-gate ${solo ? "ef-gate--solo" : ""}`} data-glass="">
+        {!solo && (
+          <aside className="ef-gate-side" data-glass-side="">
+            <Brand href="/" />
+            {path === "/login" && <Image src="/logo-mark.png" alt="" width={513} height={398} className="ef-gate-mark" priority />}
+            <div className="ef-gate-market">
+              <p className="ef-h1">{market?.title}</p>
+              <p className="mt-2 text-pretty text-[color:var(--soft)]">{market?.next}</p>
+            </div>
+          </aside>
+        )}
         <main className="ef-gate-main">
-          <div className="m-auto w-full max-w-[24rem]">{children}</div>
+          <div className="m-auto w-full max-w-[24rem]">
+            {solo && (
+              <div className="ef-gate-name">
+                <Brand href="/" />
+              </div>
+            )}
+            {children}
+          </div>
         </main>
       </div>
     </Scene>

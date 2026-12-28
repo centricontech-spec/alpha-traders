@@ -7,6 +7,7 @@ const messages: Record<string, string> = {
   missing: "That was not found.",
   owner: "Only the Owner can do that.",
   noaccount: "No member account has that email. Ask them to sign up first.",
+  twice: "That member is already in this batch.",
   image: "Choose a JPG, PNG or WebP picture under 4 MB.",
   video: "Use a YouTube or Vimeo link, or a link that ends in .mp4.",
 };

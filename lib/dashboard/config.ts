@@ -9,5 +9,8 @@ export const sampleOnly = process.env.NEXT_PUBLIC_DASHBOARD_PREVIEW === "1";
 /** Free chart checks a day. PLACEHOLDER: confirm both limits with Junaid. */
 export const checksPerDay = { free: 1, prime: 10 };
 
-/** Shown on the Prime screen, for example "$15 a month". PLACEHOLDER: Junaid has not set it yet. */
-export const primePrice: string | null = null;
+/** Shown on the Prime screen. Change it in the admin panel under Settings. */
+export const primePrice: string | null = "$15 a month";
+
+/** The one-on-one mentorship package: 2 months of Prime plus mentorship. */
+export const mentorshipPrice: string | null = "$79";

@@ -11,7 +11,8 @@ export function AdminNav({ owner }: { owner: boolean }) {
   const links = [
     ["/admin", "Overview"],
     ["/admin/users", "Users"],
-    ...(owner ? [["/admin/payments", "Payments"]] : []),
+    ...(owner ? [["/admin/payments", "Payments"],
+    ["/admin/mentorship", "Mentorship"]] : []),
     ["/admin/courses", "Courses"],
     ["/admin/content", "Site content"],
     ["/admin/support", "Support"],

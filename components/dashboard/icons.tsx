@@ -74,6 +74,13 @@ export const JournalIcon = icon(
     <path d="M8.5 4v16M11.5 9h4M11.5 12.5h4" />
   </>,
 );
+// A teacher and a learner
+export const MentorIcon = icon(
+  <>
+    <circle cx="9" cy="8" r="3.25" />
+    <path d="M3.5 19.5c.6-3.3 2.7-5 5.5-5s4.9 1.7 5.5 5M16 6.5a3 3 0 0 1 0 5.6M17.5 14.8c1.7.7 2.7 2.3 3 4.7" />
+  </>,
+);
 // The rising arrow of the logo
 export const PrimeIcon = icon(<path d="m4 18 5.5-6.5 3 2.5L19 6.5M13.5 6H19.5v6" />);
 export const SupportIcon = icon(
