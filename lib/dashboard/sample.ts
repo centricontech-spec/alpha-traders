@@ -12,6 +12,7 @@ export const sampleQuotes: Record<PairId, { price: number; change: number }> = {
   GBPUSD: { price: 1.2768, change: -0.17 },
   USDCAD: { price: 1.4357, change: 0.1 },
   AUDUSD: { price: 0.6511, change: -0.04 },
+  NZDUSD: { price: 0.5384, change: 0.12 },
   XAGUSD: { price: 41.864, change: -1.77 },
   USOIL: { price: 80.34, change: -0.35 },
   BTCUSD: { price: 48640, change: -1.24 },
@@ -92,7 +93,7 @@ function candleTimes(minutes: number, now: number, count: number) {
 }
 
 // How far a pair usually moves in one hour, as a share of its price
-const pace: Partial<Record<PairId, number>> = { XAUUSD: 0.0021, EURUSD: 0.0008, GBPUSD: 0.0009, USDCAD: 0.0008, AUDUSD: 0.0009, BTCUSD: 0.006, ETHUSD: 0.008 };
+const pace: Partial<Record<PairId, number>> = { XAUUSD: 0.0021, EURUSD: 0.0008, GBPUSD: 0.0009, USDCAD: 0.0008, AUDUSD: 0.0009, NZDUSD: 0.0009, BTCUSD: 0.006, ETHUSD: 0.008 };
 const cache = new Map<string, Candle[]>();
 
 export function sampleCandles(pair: PairId, timeframe: TimeframeId, minutes: number, now: number, count = 110) {
@@ -147,7 +148,7 @@ export function exampleCandles(now: number): Candle[] {
 // ---------------------------------------------------------------- calendar
 
 export type Impact = 1 | 2 | 3;
-export type Currency = "USD" | "EUR" | "GBP" | "JPY" | "CNY" | "AUD" | "CAD";
+export type Currency = "USD" | "EUR" | "GBP" | "JPY" | "CNY" | "AUD" | "NZD" | "CAD";
 export type NewsEvent = {
   id: string;
   at: number;

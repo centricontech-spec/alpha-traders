@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 import { site } from "@/lib/content";
 import { myTickets, writeToTeam, type Ticket } from "@/app/actions/support";
-import { findAnswer, type Answer } from "@/lib/dashboard/faq";
+import { findAnswer, greeting, handover, topics, type Answer } from "@/lib/dashboard/faq";
 import { useSite } from "@/lib/dashboard/site-data";
 import { SendIcon } from "../icons";
 import { Page, PageHead } from "../ui";
@@ -48,21 +48,21 @@ export function SupportScreen() {
     } catch {
       // No connection, or a reply that cannot be read
     }
-    const found = written ? null : findAnswer(question, faq);
-    const fallback = found ? found.answer : `${limit || "I do not have an answer for that. "}Send it to the team and a person will reply.`;
+    const found = written ? null : findAnswer(question, [...topics, ...faq]);
+    const fallback = found ? found.answer : limit ? `${limit}Send it to the team and a person will reply.` : handover;
     setLines((l) => [...l, { from: "help", answer: found, text: written || fallback, ai: Boolean(written) }]);
     setBusy(false);
   };
 
   return (
     <Page>
-      <PageHead title="Support" lead="Ask about trading, your account, Prime or how a screen works." />
+      <PageHead title="Support" lead="Ask about the community, mentorship, payments or basic trading." />
       <div className="mt-6 grid items-start gap-x-10 gap-y-8 lg:grid-cols-[minmax(0,1fr)_18rem]">
         <section className="ef-well flex h-[34rem] flex-col !p-0" aria-label="Help chat">
           <div ref={list} className="flex-1 overflow-y-auto p-5 [scrollbar-width:thin]" role="log" aria-live="polite">
-            <p className="max-w-[44ch] text-[1.0625rem]">Hello. What can we help you with?</p>
+            <p className="max-w-[52ch] text-pretty text-[1.0625rem]">{greeting}</p>
             <ul className="mt-4 flex flex-wrap gap-2">
-              {faq.map((a) => (
+              {topics.map((a) => (
                 <li key={a.id}>
                   <button
                     type="button"
@@ -87,11 +87,16 @@ export function SupportScreen() {
                     <span className="sr-only">Elite Forex Hub: </span>
                     {l.text}
                   </p>
-                  {l.answer?.link && (
-                    <Link href={l.answer.link.href} className="ef-link mt-1.5">
-                      {l.answer.link.name}
-                    </Link>
-                  )}
+                  {l.answer?.link &&
+                    (l.answer.link.href.startsWith("http") ? (
+                      <a href={l.answer.link.href} target="_blank" rel="noreferrer" className="ef-btn mt-3">
+                        {l.answer.link.name}
+                      </a>
+                    ) : (
+                      <Link href={l.answer.link.href} className="ef-link mt-1.5">
+                        {l.answer.link.name}
+                      </Link>
+                    ))}
                   {l.ai && <p className="ef-dim ef-small mt-1">AI can be wrong. This is not financial advice.</p>}
                   {!l.answer && !l.ai && (
                     <a href={site.whatsappUrl} target="_blank" rel="noreferrer" className="ef-btn mt-3">

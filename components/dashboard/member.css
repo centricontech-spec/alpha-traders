@@ -774,11 +774,17 @@
     gap: 3px;
   }
 
-  /* Seven currencies fit in one row on a phone */
+  /* Eight currencies share one row on a phone */
   @media (max-width: 30rem) {
+    .ef-seg:has([type="checkbox"]) {
+      display: flex;
+      width: 100%;
+    }
+
     .ef-seg:has([type="checkbox"]) label {
-      min-width: 2.5rem;
-      padding: 0 0.375rem;
+      flex: 1 1 0;
+      min-width: 0;
+      padding: 0;
     }
   }
 

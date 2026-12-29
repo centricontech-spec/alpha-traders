@@ -11,6 +11,7 @@ export const pairs = [
   { id: "GBPUSD", group: "Forex", name: "British pound", code: "GBP/USD", tv: "FX:GBPUSD", digits: 4 },
   { id: "USDCAD", group: "Forex", name: "Canadian dollar", code: "USD/CAD", tv: "FX:USDCAD", digits: 4 },
   { id: "AUDUSD", group: "Forex", name: "Australian dollar", code: "AUD/USD", tv: "FX:AUDUSD", digits: 4 },
+  { id: "NZDUSD", group: "Forex", name: "New Zealand dollar", code: "NZD/USD", tv: "FX:NZDUSD", digits: 4 },
   { id: "XAGUSD", group: "Metals and oil", name: "Silver", code: "XAG/USD", tv: "OANDA:XAGUSD", digits: 3 },
   { id: "USOIL", group: "Metals and oil", name: "US crude oil", code: "USOIL", tv: "TVC:USOIL", digits: 2 },
   { id: "BTCUSD", group: "Crypto", name: "Bitcoin", code: "BTC/USD", tv: "BITSTAMP:BTCUSD", digits: 0 },

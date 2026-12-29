@@ -62,7 +62,7 @@ export async function POST(req: NextRequest) {
   await note(`chat:${user.id}`);
 
   const client = new GoogleGenAI({ apiKey });
-  const system = await supportInstruction();
+  const system = supportInstruction();
   const input = [...asked.history.map((t) => step(t.from, t.text)), step("member", asked.question)];
 
   for (const model of MODELS) {

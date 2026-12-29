@@ -48,7 +48,7 @@ export function CalendarScreen() {
   );
 }
 
-const currencies: Currency[] = ["USD", "EUR", "GBP", "JPY", "CNY", "AUD", "CAD"];
+const currencies: Currency[] = ["USD", "EUR", "GBP", "JPY", "CNY", "AUD", "NZD", "CAD"];
 
 function Week({ liveEvents }: { liveEvents: NewsEvent[] | null }) {
   const now = useNow();
