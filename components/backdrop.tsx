@@ -71,7 +71,7 @@ function Scan() {
   return (
     <>
       <div className="grid-paper absolute inset-0 [mask-image:radial-gradient(ellipse_at_center,black_20%,transparent_75%)]" />
-      <div className="bd-anim bd-scan absolute inset-x-0 top-0 h-1/3 bg-[linear-gradient(to_bottom,transparent,rgb(200_168_101/0.07)_85%,rgb(200_168_101/0.22)_100%)]" />
+      <div className="bd-anim bd-scan absolute inset-x-0 top-0 h-1/3 bg-[linear-gradient(to_bottom,transparent,rgb(212_170_80/0.07)_85%,rgb(212_170_80/0.22)_100%)]" />
     </>
   );
 }
@@ -94,8 +94,8 @@ function Diagonal() {
 function Aurora() {
   return (
     <>
-      <div className="bd-anim bd-float-a absolute -top-1/4 left-[10%] h-[70%] w-[55%] bg-[radial-gradient(closest-side,rgb(200_168_101/0.13),transparent)]" />
-      <div className="bd-anim bd-float-b absolute -bottom-1/4 right-[5%] h-[70%] w-[50%] bg-[radial-gradient(closest-side,rgb(134_112_63/0.16),transparent)]" />
+      <div className="bd-anim bd-float-a absolute -top-1/4 left-[10%] h-[70%] w-[55%] bg-[radial-gradient(closest-side,rgb(212_170_80/0.13),transparent)]" />
+      <div className="bd-anim bd-float-b absolute -bottom-1/4 right-[5%] h-[70%] w-[50%] bg-[radial-gradient(closest-side,rgb(139_108_35/0.16),transparent)]" />
     </>
   );
 }
@@ -125,7 +125,7 @@ function Dots() {
   return (
     <>
       <div className="absolute inset-0 bg-[radial-gradient(rgb(236_227_207/0.09)_1px,transparent_1.2px)] [background-size:22px_22px] [mask-image:radial-gradient(ellipse_at_center,black,transparent_75%)]" />
-      <div className="bd-anim bd-float-a absolute left-[20%] top-[10%] h-[80%] w-[45%] bg-[radial-gradient(closest-side,rgb(200_168_101/0.1),transparent)]" />
+      <div className="bd-anim bd-float-a absolute left-[20%] top-[10%] h-[80%] w-[45%] bg-[radial-gradient(closest-side,rgb(212_170_80/0.1),transparent)]" />
     </>
   );
 }
@@ -135,7 +135,7 @@ export function Backdrop({ variant }: { variant: Variant }) {
     <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
       {variant === "flow" && (
         <>
-          <div className="absolute -right-[10%] -top-[20%] h-[80%] w-[60%] bg-[radial-gradient(closest-side,rgb(200_168_101/0.1),transparent)]" />
+          <div className="absolute -right-[10%] -top-[20%] h-[80%] w-[60%] bg-[radial-gradient(closest-side,rgb(212_170_80/0.1),transparent)]" />
           <div className="absolute inset-0 [mask-image:linear-gradient(to_bottom,transparent,black_30%,black_75%,transparent)]">
             <Flow />
           </div>

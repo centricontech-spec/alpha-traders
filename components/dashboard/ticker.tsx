@@ -30,11 +30,12 @@ export function Ticker({ still }: { still: boolean }) {
       </li>
     </>
   );
-  // The same list four times, so the line never shows a gap. Only the first is read out.
+  // The same list twice, so the line never shows a gap. Only the first is read out.
   return (
     <section className="ef-ticker" aria-label="Prices" data-still={still ? "" : undefined}>
-      <div className="ef-ticker-run">
-        {[0, 1, 2, 3].map((i) => (
+      {/* The time grows with the list, so the line always moves at the same pace */}
+      <div className="ef-ticker-run" style={{ animationDuration: `${pairs.length * 6}s` }}>
+        {[0, 1].map((i) => (
           <ul key={i} aria-hidden={i > 0 ? true : undefined}>
             {line}
           </ul>

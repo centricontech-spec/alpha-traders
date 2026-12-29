@@ -29,7 +29,7 @@ const MarksNote = ({ live }: { live: boolean }) => (
     {live && (
       <>
         <ImpactIcon level={3} />
-        News by importance, Forex Factory calendar
+        Medium and high-impact news, Forex Factory calendar
       </>
     )}
   </p>
@@ -72,7 +72,7 @@ export function TradingDay() {
   const past = closed ? 0 : at(now);
   const nudge = (p: number) => (p < 8 ? "-12%" : p > 92 ? "-88%" : "-50%");
   const dayEvents = calendarLive
-    ? (liveData?.calendar.events ?? []).filter((e) => e.at >= day.start && e.at < day.end)
+    ? (liveData?.calendar.events ?? []).filter((e) => e.at >= day.start && e.at < day.end && e.impact > 1)
     : [];
 
   const hours: number[] = [];

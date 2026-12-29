@@ -1,5 +1,6 @@
 // Answers for the Support screen. They follow the site's own policies (lib/legal.ts), so change both together.
-// When the AI helper is connected, this list becomes the only thing it is allowed to answer from.
+// The buttons on that screen show these as written. The AI assistant reads them too, with the rest of the
+// site's text (lib/server/support-knowledge.ts).
 
 export type Answer = {
   id: string;

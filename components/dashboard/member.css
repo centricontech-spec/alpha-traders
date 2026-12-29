@@ -1,15 +1,32 @@
-/* The member area: one slab of smoked glass in front of flowing gold silk.
-   Colours come from app/globals.css. All class names start with ef- so the front page is not affected.
+/* The member area: one slab of black smoked glass in front of slow black silk with a champagne light.
+   Base colours come from app/globals.css; .ef-scene below changes the golds to champagne for this area only. All class names start with ef- so the front page is not affected.
    Written in the components layer, so Tailwind classes in the markup still win. */
 
 @layer components {
   .ef-scene {
     --soft: #d8cfba;
     --dim: #d1c7b2;
-    --candle: #f0d9a3;
+    --candle: #efe3c2;
+    --gold: #d9c495;
+    --gold-hi: #eadcb6;
     --hair: rgb(255 236 196 / 0.1);
-    --well: rgb(8 6 3 / 0.52);
+    --well: rgb(5 5 5 / 0.82);
     --lit: rgb(255 236 196 / 0.13);
+    /* The thin line around a panel, and the two ends of a session box, shut and open */
+    --edge: rgb(232 218 184 / 0.17);
+    --sheet-a: rgb(232 218 184 / 0.11);
+    --sheet-b: rgb(0 0 0 / 0.3);
+    --open-a: rgb(226 208 164 / 0.66);
+    --open-b: rgb(112 100 72 / 0.34);
+    /* The moving silk, from its darkest fold to its brightest, and the glass in front of it (read by flow.tsx) */
+    --silk-0: #000000;
+    --silk-1: #050505;
+    --silk-2: #161513;
+    --silk-3: #555047;
+    --silk-4: #d9cfb4;
+    --silk-light: 0.96;
+    --glass-tint: #060606;
+    --glass-shade: 1;
     /* Up and down in charts. Checked for colour-blind readers on this dark ground. */
     --rise: #3c9f82;
     --fall: #d8654c;
@@ -65,7 +82,7 @@
 
   /* Without the canvas, a phone gets a plain dark veil over the still picture */
   .ef-slab {
-    background: rgb(11 10 8 / 0.74);
+    background: rgb(6 6 6 / 0.7);
     min-height: 100dvh;
   }
 
@@ -84,7 +101,7 @@
       grid-template-columns: var(--side) minmax(0, 1fr);
       border-radius: 22px;
       overflow: hidden;
-      background: linear-gradient(120deg, rgb(24 18 10 / 0.6), rgb(12 9 5 / 0.66) 55%, rgb(20 15 8 / 0.56));
+      background: linear-gradient(120deg, rgb(16 16 15 / 0.62), rgb(6 6 6 / 0.7) 55%, rgb(12 12 11 / 0.6));
       backdrop-filter: blur(44px) saturate(1.2);
       box-shadow:
         0 40px 120px rgb(0 0 0 / 0.6),
@@ -146,7 +163,7 @@
   }
 
   .ef-fill {
-    height: 34rem;
+    height: max(32rem, calc(100dvh - 11rem));
   }
 
   @media (min-width: 1024px), (min-width: 700px) and (min-height: 500px) {
@@ -288,7 +305,7 @@
 
   /* Where you are: a piece of the glass with light behind it */
   .ef-nav a[aria-current="page"] {
-    background: linear-gradient(100deg, rgb(240 217 163 / 0.3), rgb(200 168 101 / 0.12));
+    background: linear-gradient(100deg, rgb(240 217 163 / 0.3), rgb(212 170 80 / 0.12));
     box-shadow: inset 0 1px 0 rgb(255 236 196 / 0.26);
     color: #fff4da;
     font-weight: 500;
@@ -445,7 +462,7 @@
   .ef-tabs {
     position: sticky;
     z-index: 20;
-    background: rgb(14 11 7 / 0.72);
+    background: rgb(8 8 8 / 0.74);
     backdrop-filter: blur(18px) saturate(1.3);
   }
 
@@ -480,7 +497,7 @@
   }
 
   .ef-tabs > [aria-current="page"] {
-    background: linear-gradient(180deg, rgb(240 217 163 / 0.24), rgb(200 168 101 / 0.1));
+    background: linear-gradient(180deg, rgb(240 217 163 / 0.24), rgb(212 170 80 / 0.1));
     color: #fff4da;
   }
 
@@ -508,7 +525,7 @@
     border-radius: 20px 0 0 20px;
     overflow-y: auto;
     overscroll-behavior: contain;
-    background: linear-gradient(160deg, rgb(44 33 16 / 0.86), rgb(16 12 7 / 0.92) 45%);
+    background: linear-gradient(160deg, rgb(32 30 26 / 0.9), rgb(8 8 8 / 0.95) 45%);
     backdrop-filter: blur(24px) saturate(1.3);
     box-shadow: inset 1px 0 0 rgb(255 236 196 / 0.16);
     color: var(--bone);
@@ -545,7 +562,7 @@
     border: 0;
     border-radius: 18px;
     overflow-y: auto;
-    background: linear-gradient(160deg, rgb(48 36 18 / 0.9), rgb(18 14 8 / 0.95) 45%);
+    background: linear-gradient(160deg, rgb(34 32 28 / 0.92), rgb(10 10 10 / 0.96) 45%);
     backdrop-filter: blur(24px) saturate(1.3);
     box-shadow:
       0 30px 90px rgb(0 0 0 / 0.6),
@@ -636,6 +653,7 @@
     min-width: 0;
     border-radius: 14px;
     background: var(--well);
+    box-shadow: inset 0 0 0 1px var(--edge);
     padding: 1.125rem;
     container: well / inline-size;
   }
@@ -756,6 +774,14 @@
     gap: 3px;
   }
 
+  /* Seven currencies fit in one row on a phone */
+  @media (max-width: 30rem) {
+    .ef-seg:has([type="checkbox"]) label {
+      min-width: 2.5rem;
+      padding: 0 0.375rem;
+    }
+  }
+
   .ef-seg label {
     position: relative;
     display: grid;
@@ -778,7 +804,7 @@
   }
 
   .ef-seg label:has(:checked) {
-    background: linear-gradient(100deg, rgb(240 217 163 / 0.3), rgb(200 168 101 / 0.16));
+    background: linear-gradient(100deg, rgb(240 217 163 / 0.3), rgb(212 170 80 / 0.16));
     box-shadow: inset 0 1px 0 rgb(255 236 196 / 0.24);
     color: #fff4da;
   }
@@ -968,8 +994,13 @@
     fill: var(--dim);
   }
 
+  /* The colours traders know from Forex Factory: red for high impact, orange for medium */
   .ef-impact[data-level="3"] {
-    fill: var(--candle);
+    fill: #ee6c55;
+  }
+
+  .ef-impact[data-level="2"] {
+    fill: #e9a047;
   }
 
   /* ---------------------------------------------------------------- the trading day */
@@ -1011,14 +1042,14 @@
     white-space: nowrap;
     overflow: hidden;
     container: sheet / inline-size;
-    background: linear-gradient(180deg, rgb(236 227 207 / 0.17), rgb(236 227 207 / 0.06));
+    background: linear-gradient(180deg, var(--sheet-a), var(--sheet-b));
     box-shadow:
       inset 0 1px 0 rgb(255 244 218 / 0.3),
       inset 0 0 0 1px rgb(255 236 196 / 0.06);
   }
 
   .ef-sheet[data-open] {
-    background: linear-gradient(180deg, rgb(226 194 124 / 0.62), rgb(200 168 101 / 0.24));
+    background: linear-gradient(180deg, var(--open-a), var(--open-b));
     box-shadow:
       inset 0 1px 0 rgb(255 240 204 / 0.85),
       inset 0 0 0 1px rgb(255 225 160 / 0.2);
@@ -1043,7 +1074,7 @@
     filter: blur(10px);
   }
 
-  @container sheet (max-width: 5rem) {
+  @container sheet (max-width: 6.25rem) {
     .ef-sheet-hours {
       display: none;
     }
@@ -1324,7 +1355,7 @@
     height: var(--h);
     translate: var(--x) var(--y);
     border-radius: 10px;
-    background: linear-gradient(100deg, rgb(240 217 163 / 0.3), rgb(200 168 101 / 0.12));
+    background: linear-gradient(100deg, rgb(240 217 163 / 0.3), rgb(212 170 80 / 0.12));
     pointer-events: none;
   }
 
@@ -1445,8 +1476,8 @@
 
   @media (prefers-reduced-transparency: reduce), (forced-colors: active) {
     .ef-scene {
-      --well: #0e0b07;
-      --lit: #2c2517;
+      --well: #121211;
+      --lit: #2b2924;
     }
 
     .ef-flow {
@@ -1455,7 +1486,7 @@
 
     .ef-slab,
     .ef-scene[data-drawn] .ef-slab {
-      background: #18130c;
+      background: #0b0b0a;
       backdrop-filter: none;
     }
 
@@ -1463,7 +1494,7 @@
     .ef-tabs,
     .ef-drawer,
     .ef-dialog {
-      background: #18130c;
+      background: #0b0b0a;
       backdrop-filter: none;
     }
   }
@@ -1512,5 +1543,149 @@ html:has(.ef-scene:not([style*="display: none"], [style*="display: none"] *)) {
   }
   to {
     --ef-fade: 0px;
+  }
+}
+
+/* ---------------------------------------------------------------- market search and full screen */
+
+@layer components {
+  .ef-pick {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+    min-height: 2.5rem;
+    max-width: 100%;
+    padding: 0 0.625rem 0 0.875rem;
+    border-radius: 10px;
+    background: var(--lit);
+    box-shadow: inset 0 1px 0 rgb(255 236 196 / 0.2);
+    transition: background-color 160ms ease;
+  }
+
+  .ef-pick:hover {
+    background: rgb(255 236 196 / 0.2);
+  }
+
+  .ef-pick-code {
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .ef-pick-name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 0.8125rem;
+    color: var(--soft);
+  }
+
+  .ef-pick-end {
+    flex: none;
+    width: 1rem;
+    height: 1rem;
+    rotate: 90deg;
+    opacity: 0.7;
+  }
+
+  @media (max-width: 420px) {
+    .ef-pick .ef-pick-name {
+      display: none;
+    }
+  }
+
+  .ef-symbols[open] {
+    display: flex;
+    flex-direction: column;
+    height: min(36rem, calc(100dvh - 2rem));
+    overflow: hidden;
+  }
+
+  /* 16px, or an iPhone zooms in when the box is tapped */
+  .ef-symbols .ef-input {
+    flex: none;
+    font-size: 1rem;
+  }
+
+  .ef-symbol-list {
+    flex: 1;
+    min-height: 0;
+    margin: 0.75rem -0.5rem 0;
+    padding: 0 0.5rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: rgb(236 227 207 / 0.22) transparent;
+  }
+
+  .ef-symbol-list:empty {
+    flex: none;
+  }
+
+  .ef-symbol-group {
+    padding: 0.875rem 0.625rem 0.25rem;
+    font-size: 0.8125rem;
+    color: var(--candle);
+  }
+
+  .ef-symbol {
+    display: grid;
+    grid-template-columns: 7rem minmax(0, 1fr);
+    align-items: center;
+    gap: 0.75rem;
+    width: 100%;
+    min-height: 2.75rem;
+    padding: 0 0.625rem;
+    border-radius: 9px;
+    text-align: left;
+  }
+
+  .ef-symbol[data-at-cursor] {
+    background: rgb(255 236 196 / 0.1);
+  }
+
+  .ef-symbol[aria-selected="true"] {
+    background: linear-gradient(100deg, rgb(240 217 163 / 0.3), rgb(212 170 80 / 0.12));
+    color: #fff4da;
+  }
+
+  .ef-full-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.5rem;
+    padding: 0 0.75rem;
+    border-radius: 10px;
+    background: var(--lit);
+    box-shadow: inset 0 1px 0 rgb(255 236 196 / 0.2);
+  }
+
+  .ef-full-btn:hover {
+    background: rgb(255 236 196 / 0.2);
+  }
+
+  @container well (max-width: 30rem) {
+    .ef-full-btn span {
+      display: none;
+    }
+  }
+
+  /* The same element, on its own screen or lifted over the page */
+  .ef-chart:fullscreen,
+  .ef-chart:popover-open {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: max(0.625rem, env(safe-area-inset-top)) max(0.625rem, env(safe-area-inset-right)) max(0.625rem, env(safe-area-inset-bottom))
+      max(0.625rem, env(safe-area-inset-left));
+    border: 0;
+    border-radius: 0;
+    overflow: hidden;
+    background: #070707;
+    color: var(--bone);
   }
 }

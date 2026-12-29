@@ -223,7 +223,7 @@ function Answer({
   return (
     <section aria-label="Answer" aria-live="polite">
       {state.kind === "loading" && (
-        <div className="mb-4 rounded-[10px] bg-[rgb(200_168_101/0.18)] px-4 py-3">
+        <div className="mb-4 rounded-[10px] bg-[rgb(212_170_80/0.18)] px-4 py-3">
           Reading candles, trend structure, and price levels from your screenshot...
         </div>
       )}

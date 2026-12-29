@@ -2,12 +2,14 @@
 
 import { useEffect, useRef } from "react";
 
-// The moving gold silk and the smoked glass panel in front of it, drawn on one canvas.
+// The moving silk and the smoked glass panel in front of it, drawn on one canvas.
 //
 // Why a canvas and not CSS: `backdrop-filter` has to blur the whole screen again on every frame when
 // the thing behind it moves. Here the silk is drawn small, blurred small, and only the last step is
 // full size, so it stays light on ordinary laptops and phones. The CSS version in member.css is the
 // fallback, and it is also what shows before this script runs.
+//
+// The colours come from the --silk-* and --glass-* variables on .ef-scene in member.css.
 
 const VERTEX = `attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}`;
 
@@ -15,12 +17,11 @@ const NOISE = `
 float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}`;
 
 // 1. The silk: folds of cloth that climb to the right, like the arrow in the logo.
-const SILK = `precision highp float;uniform vec2 R,U;uniform float T,L;${NOISE}
+const SILK = `precision highp float;uniform vec2 R,U;uniform float T,L;uniform vec3 P[5];${NOISE}
 vec2 dir(vec2 p){float a=6.2831853*hash(p);return vec2(cos(a),sin(a));}
 float noise(vec2 p){vec2 i=floor(p),f=fract(p),u=f*f*f*(f*(f*6.-15.)+10.);
 return mix(mix(dot(dir(i),f),dot(dir(i+vec2(1,0)),f-vec2(1,0)),u.x),mix(dot(dir(i+vec2(0,1)),f-vec2(0,1)),dot(dir(i+vec2(1,1)),f-vec2(1,1)),u.x),u.y);}
-vec3 gold(float x){vec3 a=vec3(.018,.014,.008),b=vec3(.120,.080,.026),c=vec3(.47,.325,.110),d=vec3(.835,.660,.330),e=vec3(1.,.915,.70);
-x=clamp(x,0.,1.);vec3 k=mix(a,b,smoothstep(0.,.28,x));k=mix(k,c,smoothstep(.22,.58,x));k=mix(k,d,smoothstep(.54,.86,x));return mix(k,e,smoothstep(.86,1.,x));}
+vec3 silk(float x){x=clamp(x,0.,1.);vec3 k=mix(P[0],P[1],smoothstep(0.,.28,x));k=mix(k,P[2],smoothstep(.22,.58,x));k=mix(k,P[3],smoothstep(.54,.86,x));return mix(k,P[4],smoothstep(.86,1.,x));}
 float fold(vec2 p,float t){for(int i=1;i<5;i++){float f=float(i);
 p.x+=.7/f*sin(f*1.45*p.y+t*.23+f*1.9);p.y+=.56/f*cos(f*1.25*p.x-t*.19+f*.7);}return p.x*.72+p.y*1.15;}
 void main(){vec2 uv=gl_FragCoord.xy/R;float asp=R.x/R.y;vec2 p=vec2((uv.x-.5)*asp,uv.y-.5)*(asp<1.?1.35:1.);
@@ -28,7 +29,7 @@ float n=-.60;vec2 s=mat2(cos(n),-sin(n),sin(n),cos(n))*vec2(-p.x,p.y);s=(s+U)*ve
 float k=(fold(s,T)*1.9+.35*noise(s*1.4+T*.03))/3.14159,q=fract(k);
 float edge=smoothstep(0.,.03,q)*pow(1.-q,1.45),sheet=.72+.28*sin(floor(k)*2.4+1.);
 float light=smoothstep(-.55,.55,.5*noise(p+vec2(7.2,T*.02))+.30*p.x+.55*p.y+.12);
-gl_FragColor=vec4(sqrt(gold((.88*edge*sheet+.07)*mix(.10,1.06,light)*L)),1.);}`;
+gl_FragColor=vec4(sqrt(silk((.88*edge*sheet+.07)*mix(.10,1.06,light)*L)),1.);}`;
 // Colours travel between the steps as square roots, which keeps the dark tones smooth in 8 bits.
 
 // 2. A soft blur, run once across and once down.
@@ -39,13 +40,13 @@ gl_FragColor=vec4(sqrt(c/w),1.);}`;
 
 // 3. The picture: silk outside, glass inside. The side menu is clearer glass than the main pane.
 // frost() holds back the brightest folds, so text on the glass always has at least 4.5:1 contrast.
-const GLASS = `precision highp float;uniform sampler2D A,B,C;uniform vec2 R;uniform vec4 S;uniform vec3 G;uniform float M,T;${NOISE}
+const GLASS = `precision highp float;uniform sampler2D A,B,C;uniform vec2 R;uniform vec4 S;uniform vec3 G,K;uniform float M,T,H;${NOISE}
 vec3 at(sampler2D t,vec2 uv){vec3 c=texture2D(t,uv).rgb;return c*c;}
 float box(vec2 p){vec2 q=abs(p)-S.zw+G.y;return min(max(q.x,q.y),0.)+length(max(q,0.))-G.y;}
-vec3 clear_(vec3 c){return c*.64+vec3(.026,.020,.011);}
-vec3 frost(vec3 c){float l=dot(c,vec3(.3,.59,.11));c=mix(vec3(l),c,1.06);return c*.84/(1.+l*1.62)+vec3(.046,.036,.021);}
+vec3 clear_(vec3 c){return c*.64*H+K*.56;}
+vec3 frost(vec3 c){float l=dot(c,vec3(.3,.59,.11));c=mix(vec3(l),c,1.06);return c*.84*H/(1.+l*1.62)+K;}
 void main(){vec2 px=gl_FragCoord.xy,uv=px/R,p=px-S.xy;float r=G.z;vec3 col;
-if(M>.5){col=at(C,uv);col=col*.62/(1.+dot(col,vec3(.3,.59,.11))*1.1)+vec3(.014,.011,.006);}
+if(M>.5){col=at(C,uv);col=col*.62*H/(1.+dot(col,vec3(.3,.59,.11))*1.1)+K*.3;}
 else{float d=box(p);
 vec3 silk=at(A,uv)*(1.-.62*exp(-max(d,0.)/(38.*r)));
 vec2 n=normalize(vec2(box(p+vec2(1.,0.))-d,box(p+vec2(0.,1.))-d)+1e-5);
@@ -96,6 +97,23 @@ export type Light = {
   /** 0 is a sleeping market, 1 is the busiest hour of the day. */
   energy: number;
 };
+
+/** The colours as the stylesheet has them now, so a theme is a few lines of CSS. */
+function palette(scene: Element) {
+  const css = getComputedStyle(scene);
+  const colour = (name: string) => {
+    let hex = css.getPropertyValue(name).trim().slice(1);
+    if (hex.length === 3) hex = hex.replace(/./g, "$&$&");
+    return [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255 || 0);
+  };
+  const number = (name: string) => parseFloat(css.getPropertyValue(name)) || 1;
+  return {
+    silk: new Float32Array([0, 1, 2, 3, 4].flatMap((i) => colour(`--silk-${i}`))),
+    light: number("--silk-light"),
+    tint: colour("--glass-tint"),
+    shade: number("--glass-shade"),
+  };
+}
 
 export function Flow({ light, moving }: { light: Light; moving: boolean }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -167,9 +185,11 @@ export function Flow({ light, moving }: { light: Light; moving: boolean }) {
     let last = 0;
     let slow = 0;
     let quality = 1; // drops when this device cannot keep up; 0 means a still picture
+    let theme = palette(scene);
     const began = performance.now();
 
     const measure = () => {
+      theme = palette(scene);
       const w = window.innerWidth;
       const h = window.innerHeight;
       const ratio = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(3_200_000 / (w * h))) * (quality < 1 ? 0.6 : 1);
@@ -199,7 +219,8 @@ export function Flow({ light, moving }: { light: Light; moving: boolean }) {
       gl.uniform2f(silk.at("R"), sharp.w, sharp.h);
       gl.uniform2f(silk.at("U"), 0.6 + now.x, 0.2 + now.y);
       gl.uniform1f(silk.at("T"), t);
-      gl.uniform1f(silk.at("L"), 0.86 + 0.2 * now.energy);
+      gl.uniform1f(silk.at("L"), (0.86 + 0.2 * now.energy) * theme.light);
+      gl.uniform3fv(silk.at("P"), theme.silk);
       draw(sharp);
 
       blur.use();
@@ -228,6 +249,8 @@ export function Flow({ light, moving }: { light: Light; moving: boolean }) {
       gl.uniform3f(glass.at("G"), slab.side * r, slab.radius * r, r);
       gl.uniform1f(glass.at("M"), slab.whole ? 1 : 0);
       gl.uniform1f(glass.at("T"), t);
+      gl.uniform3f(glass.at("K"), theme.tint[0], theme.tint[1], theme.tint[2]);
+      gl.uniform1f(glass.at("H"), theme.shade);
       draw(null);
     };
 

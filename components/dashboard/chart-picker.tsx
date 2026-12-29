@@ -33,7 +33,7 @@ export function ChartPicker({ onPick, className = "" }: { onPick: (file: File) =
       <label
         htmlFor={id}
         className={`flex h-full min-h-28 cursor-pointer flex-wrap content-center items-center justify-center gap-x-5 gap-y-3 rounded-[10px] border border-dashed px-4 py-5 text-center transition-colors has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-gold ${
-          over ? "border-gold bg-[rgb(200_168_101/0.14)]" : "border-[rgb(255_236_196/0.26)] hover:border-[rgb(255_236_196/0.5)]"
+          over ? "border-gold bg-[rgb(212_170_80/0.14)]" : "border-[rgb(255_236_196/0.26)] hover:border-[rgb(255_236_196/0.5)]"
         }`}
         onDragOver={(e) => {
           e.preventDefault();

@@ -1,4 +1,4 @@
-import type { PairId, TimeframeId } from "./pairs";
+import { pairById, pairs, type PairId, type TimeframeId } from "./pairs";
 import { closedReason, shownDay, tradingDayAt, tradingWeek, type TradingDay } from "./sessions";
 import { addDays, atWallTime, weekday, type DayDate } from "./time";
 
@@ -10,10 +10,26 @@ export const sampleQuotes: Record<PairId, { price: number; change: number }> = {
   XAUUSD: { price: 3641.8, change: -0.42 },
   EURUSD: { price: 1.0702, change: 0.08 },
   GBPUSD: { price: 1.2768, change: -0.17 },
+  USDCAD: { price: 1.4357, change: 0.1 },
+  AUDUSD: { price: 0.6511, change: -0.04 },
+  XAGUSD: { price: 41.864, change: -1.77 },
+  USOIL: { price: 80.34, change: -0.35 },
+  BTCUSD: { price: 48640, change: -1.24 },
+  ETHUSD: { price: 1553.1, change: -1.56 },
+  SPX: { price: 7421.3, change: -0.09 },
+  NASDAQ: { price: 27900.2, change: -0.28 },
+  NVDA: { price: 141.89, change: 0.04 },
+  TSLA: { price: 384.27, change: -2.35 },
+  AVGO: { price: 401.08, change: 0.68 },
+  SPUS: { price: 54.92, change: -0.23 },
 };
 
 /** Replaced by: TradingView technical analysis widget. How many of the 26 indicators say what. */
-export const sampleVotes: Record<PairId, Record<TimeframeId, [sell: number, neutral: number, buy: number]>> = {
+type Votes = Record<TimeframeId, [sell: number, neutral: number, buy: number]>;
+const mixed: Votes = { "1H": [8, 10, 8], "4H": [10, 9, 7], "1D": [11, 9, 6] };
+
+export const sampleVotes: Record<PairId, Votes> = {
+  ...(Object.fromEntries(pairs.map((p) => [p.id, mixed])) as Record<PairId, Votes>),
   XAUUSD: { "1H": [7, 10, 9], "4H": [13, 9, 4], "1D": [16, 8, 2] },
   EURUSD: { "1H": [5, 9, 12], "4H": [9, 10, 7], "1D": [15, 9, 2] },
   GBPUSD: { "1H": [10, 9, 7], "4H": [14, 8, 4], "1D": [17, 8, 1] },
@@ -29,7 +45,7 @@ export function verdict([sell, neutral, buy]: [number, number, number]): { text:
 }
 
 /** Replaced by: Myfxbook community outlook. Share of retail traders who are long. */
-export const sampleLong: Record<PairId, number> = { XAUUSD: 68, EURUSD: 57, GBPUSD: 61 };
+export const sampleLong: Partial<Record<PairId, number>> = { XAUUSD: 68, EURUSD: 57, GBPUSD: 61 };
 
 /** Replaced by: CME FedWatch. Chance of each result at the next meetings, in percent. */
 export const sampleFedOdds = [
@@ -76,7 +92,7 @@ function candleTimes(minutes: number, now: number, count: number) {
 }
 
 // How far a pair usually moves in one hour, as a share of its price
-const pace: Record<PairId, number> = { XAUUSD: 0.0021, EURUSD: 0.0008, GBPUSD: 0.0009 };
+const pace: Partial<Record<PairId, number>> = { XAUUSD: 0.0021, EURUSD: 0.0008, GBPUSD: 0.0009, USDCAD: 0.0008, AUDUSD: 0.0009, BTCUSD: 0.006, ETHUSD: 0.008 };
 const cache = new Map<string, Candle[]>();
 
 export function sampleCandles(pair: PairId, timeframe: TimeframeId, minutes: number, now: number, count = 110) {
@@ -86,7 +102,7 @@ export function sampleCandles(pair: PairId, timeframe: TimeframeId, minutes: num
   if (kept) return kept;
 
   const random = seeded(`${pair}-${timeframe}-9`);
-  const unit = pace[pair] * Math.pow(minutes / 60, 0.4);
+  const unit = (pace[pair] ?? 0.003) * Math.pow(minutes / 60, 0.4);
   let level = 0;
   let push = 0;
   let heat = 1;
@@ -102,7 +118,7 @@ export function sampleCandles(pair: PairId, timeframe: TimeframeId, minutes: num
     return { t, o, h, l, c };
   });
   const quote = sampleQuotes[pair].price;
-  const digits = pair === "XAUUSD" ? 10 : 100000;
+  const digits = 10 ** Math.max(1, pairById(pair).digits);
   const at = (v: number) => Math.round(quote * (1 + (v - level) * unit) * digits) / digits;
   const candles = raw.map((k) => ({ t: k.t, o: at(k.o), h: at(k.h), l: at(k.l), c: at(k.c) }));
   if (cache.size > 40) cache.clear();
@@ -131,7 +147,7 @@ export function exampleCandles(now: number): Candle[] {
 // ---------------------------------------------------------------- calendar
 
 export type Impact = 1 | 2 | 3;
-export type Currency = "USD" | "EUR" | "GBP" | "JPY" | "CNY";
+export type Currency = "USD" | "EUR" | "GBP" | "JPY" | "CNY" | "AUD" | "CAD";
 export type NewsEvent = {
   id: string;
   at: number;

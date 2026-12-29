@@ -14,9 +14,12 @@ import { Page, PageHead, Sample, Segmented } from "../ui";
 
 export function CalendarScreen() {
   const zone = useZone();
-  const { data: liveData } = useLiveDashboard();
-  const lead = zone ? `Every time is in your time zone, ${zoneCity(zone)}.` : " ";
-  if (!sampleOnly)
+  const { data: liveData, status } = useLiveDashboard();
+  const calendarLive = Boolean(liveData?.calendar.live);
+  const lead = zone ? `Big news moves the market. Every time is in your time zone, ${zoneCity(zone)}.` : " ";
+
+  // Our own calendar. TradingView's stands in only when the week's list could not be fetched.
+  if (!sampleOnly && status !== "loading" && !calendarLive)
     return (
       <Page fill>
         <PageHead title="News calendar" lead="Big news moves the market. Check the week before you trade." />
@@ -25,24 +28,33 @@ export function CalendarScreen() {
         </div>
       </Page>
     );
-  const calendarLive = Boolean(liveData?.calendar.live);
   return (
     <Page>
       <PageHead title="News calendar" lead={lead}>
-        {calendarLive ? <span className="ef-dim ef-small">Forex Factory</span> : <Sample text="Sample week" />}
+        {calendarLive ? (
+          <span className="ef-dim ef-small">Forex Factory. Actual figures from Myfxbook.</span>
+        ) : (
+          sampleOnly && <Sample text="Sample week" />
+        )}
       </PageHead>
-      <Week liveEvents={calendarLive ? (liveData?.calendar.events ?? []) : null} />
+      {!sampleOnly && !calendarLive ? (
+        <p className="ef-dim mt-6" role="status">
+          Loading the calendar…
+        </p>
+      ) : (
+        <Week liveEvents={calendarLive ? (liveData?.calendar.events ?? []) : null} />
+      )}
     </Page>
   );
 }
 
-const currencies: Currency[] = ["USD", "EUR", "GBP", "JPY", "CNY"];
+const currencies: Currency[] = ["USD", "EUR", "GBP", "JPY", "CNY", "AUD", "CAD"];
 
 function Week({ liveEvents }: { liveEvents: NewsEvent[] | null }) {
   const now = useNow();
   const zone = useZone();
   const [picked, setPicked] = useState<number | null>(null);
-  const [least, setLeast] = useState<"1" | "2" | "3">("1");
+  const [least, setLeast] = useState<"1" | "2" | "3">("3");
   const [hidden, setHidden] = useState<Currency[]>([]);
   if (now === null || !zone) return null;
 
@@ -72,7 +84,7 @@ function Week({ liveEvents }: { liveEvents: NewsEvent[] | null }) {
               onClick={() => setPicked(i)}
               className={`rounded-[12px] px-2 py-2.5 text-left transition-colors sm:px-4 ${
                 i === index
-                  ? "bg-[linear-gradient(100deg,rgb(240_217_163/0.3),rgb(200_168_101/0.14))] text-[#fff4da] shadow-[inset_0_1px_0_rgb(255_236_196/0.24)]"
+                  ? "bg-[linear-gradient(100deg,rgb(240_217_163/0.3),rgb(212_170_80/0.14))] text-[#fff4da] shadow-[inset_0_1px_0_rgb(255_236_196/0.24)]"
                   : "bg-[var(--well)] text-[color:var(--soft)] hover:text-bone"
               }`}
             >
@@ -101,13 +113,13 @@ function Week({ liveEvents }: { liveEvents: NewsEvent[] | null }) {
           label="Impact"
           value={least}
           options={[
-            { id: "1", name: "All news" },
+            { id: "3", name: "High impact" },
             { id: "2", name: "Medium and high" },
-            { id: "3", name: "High only" },
+            { id: "1", name: "All news" },
           ]}
           onChange={setLeast}
         />
-        <div className="ef-seg" role="group" aria-label="Currencies">
+        <div className="ef-seg flex-wrap" role="group" aria-label="Currencies">
           {currencies.map((c) => (
             <label key={c}>
               <input
@@ -123,13 +135,22 @@ function Week({ liveEvents }: { liveEvents: NewsEvent[] | null }) {
 
       <div className="ef-well mt-3 !p-0">
         {closed || !events.length ? (
-          <p className="px-5 py-12 text-center text-[color:var(--soft)]">
-            {closed
-              ? `The market is closed for ${closed === "weekend" ? "the weekend" : closed}.`
-              : all.length
-                ? "No news fits these filters. Show all news or add a currency."
-                : "No news on this day."}
-          </p>
+          <div className="px-5 py-12 text-center text-[color:var(--soft)]">
+            <p>
+              {closed
+                ? `The market is closed for ${closed === "weekend" ? "the weekend" : closed}.`
+                : !all.length
+                  ? "No news on this day."
+                  : least === "3"
+                    ? "No high-impact news on this day."
+                    : "No news fits these filters. Show all news or add a currency."}
+            </p>
+            {!closed && all.length > 0 && least !== "1" && (
+              <button type="button" className="ef-btn mt-4" onClick={() => setLeast(least === "3" ? "2" : "1")}>
+                {least === "3" ? "Show medium impact too" : "Show all news"}
+              </button>
+            )}
+          </div>
         ) : (
           <EventTable events={events} now={now} zone={zone} />
         )}
@@ -144,19 +165,22 @@ function EventTable({ events, now, zone }: { events: NewsEvent[]; now: number; z
     <table className="w-full border-collapse text-left">
       <thead>
         <tr className="ef-small text-[color:var(--dim)] [&>th]:py-3 [&>th]:font-normal">
-          <th className="w-20 pl-5 max-sm:w-16 max-sm:pl-4">Time</th>
+          <th className="w-20 pl-5 @max-[34rem]:w-16 @max-[34rem]:pl-4">Time</th>
           <th>Event</th>
-          <th className="w-24 text-right max-sm:w-20 max-sm:pr-4">Actual</th>
-          <th className="w-24 text-right max-sm:hidden">Forecast</th>
-          <th className="w-28 pr-5 text-right max-sm:hidden">Previous</th>
+          <th className="w-24 text-right @max-[34rem]:hidden">Actual</th>
+          <th className="w-24 text-right @max-[34rem]:hidden">Forecast</th>
+          <th className="w-28 pr-5 text-right @max-[34rem]:hidden">Previous</th>
         </tr>
       </thead>
       <tbody>
         {events.map((e) => {
           const past = e.at <= now;
+          // A speech or a meeting has no figures at all, so its cells stay empty
+          const figured = Boolean(e.actual || e.forecast || e.previous);
+          const actual = past && figured ? e.actual || "–" : "";
           return (
             <tr key={e.id} className="border-t border-[rgb(255_236_196/0.08)] align-top [&>td]:py-3">
-              <td className={`ef-num pl-5 max-sm:pl-4 ${past ? "ef-dim" : ""}`}>{clock(e.at, zone)}</td>
+              <td className={`ef-num pl-5 @max-[34rem]:pl-4 ${past ? "ef-dim" : ""}`}>{clock(e.at, zone)}</td>
               <td className="pr-3">
                 <span className="flex items-start gap-2.5">
                   <span className="mt-[0.3em]">
@@ -168,14 +192,28 @@ function EventTable({ events, now, zone }: { events: NewsEvent[]; now: number; z
                     <span className="ef-dim ef-small block">
                       {e.currency}
                       {e.id === next?.id && <span className="text-[color:var(--candle)]">, in {duration(e.at - now)}</span>}
-                      {e.forecast && <span className="sm:hidden">, forecast {e.forecast}</span>}
                     </span>
                   </span>
                 </span>
+                {/* On a phone the three figures sit under the event, each with its own heading */}
+                {figured && (
+                  <dl className="mt-2 hidden grid-cols-3 gap-2 @max-[34rem]:grid">
+                    {[
+                      ["Actual", actual],
+                      ["Forecast", e.forecast],
+                      ["Previous", e.previous],
+                    ].map(([name, value]) => (
+                      <div key={name}>
+                        <dt className="ef-dim text-[0.75rem]">{name}</dt>
+                        <dd className="ef-num">{value || "–"}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                )}
               </td>
-              <td className="ef-num text-right font-medium max-sm:pr-4">{past ? e.actual || "Out" : ""}</td>
-              <td className="ef-num text-right text-[color:var(--soft)] max-sm:hidden">{e.forecast}</td>
-              <td className="ef-num pr-5 text-right text-[color:var(--dim)] max-sm:hidden">{e.previous}</td>
+              <td className="ef-num text-right font-medium @max-[34rem]:hidden">{actual}</td>
+              <td className="ef-num text-right text-[color:var(--soft)] @max-[34rem]:hidden">{e.forecast}</td>
+              <td className="ef-num pr-5 text-right text-[color:var(--dim)] @max-[34rem]:hidden">{e.previous}</td>
             </tr>
           );
         })}

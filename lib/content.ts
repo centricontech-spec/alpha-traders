@@ -146,10 +146,11 @@ export const plans = [
   },
   {
     name: "Mentorship",
-    price: "$99",
+    price: "$79",
     period: "one-time",
     description: "Direct, one on one guidance from Junaid for traders ready to go deeper.",
     features: [
+      "Elite Forex Prime for 2 months",
       "A-Z complete trading methodology",
       "1:1 sessions with Junaid",
       "Personal trade and journal review",

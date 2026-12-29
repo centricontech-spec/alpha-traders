@@ -7,7 +7,7 @@ import { useNow } from "@/lib/dashboard/clock";
 import { lessonsStore, nextLesson, progress } from "@/lib/dashboard/lessons";
 import { useMember, useZone } from "@/lib/dashboard/member";
 import { useSite } from "@/lib/dashboard/site-data";
-import { pairById, pairs, price, timeframeById, timeframes, watching } from "@/lib/dashboard/pairs";
+import { pairById, price, timeframeById, timeframes, watching } from "@/lib/dashboard/pairs";
 import { sampleCandles, sampleQuotes, sampleVotes } from "@/lib/dashboard/sample";
 import { marketNow } from "@/lib/dashboard/sessions";
 import { clock, duration, shortDate } from "@/lib/dashboard/time";
@@ -17,6 +17,7 @@ import { ChartPicker, chosenChart } from "../chart-picker";
 import { Gauge } from "../gauge";
 import { ImpactIcon, impactName, LessonsIcon, OutsideIcon, PrimeIcon } from "../icons";
 import { LiveChart, LiveGauge } from "../live-widget";
+import { PairPicker } from "../pair-picker";
 import { Sentiment } from "../sentiment";
 import { TradingDay } from "../trading-day";
 import { Change, Page, Sample, Segmented, Well } from "../ui";
@@ -53,10 +54,11 @@ export function HomeScreen() {
 }
 
 function Markets() {
-  const { pair: pairId, timeframe: tfId } = watching.use();
+  const { pair: saved, timeframe: tfId } = watching.use();
   const now = useNow();
   const { data: liveData } = useLiveDashboard();
-  const pair = pairById(pairId);
+  const pair = pairById(saved);
+  const pairId = pair.id;
   const tf = timeframeById(tfId);
   const quote = sampleQuotes[pairId];
   const sentimentLive = Boolean(liveData?.sentiment.live);
@@ -64,12 +66,7 @@ function Markets() {
   return (
     <section aria-label="Your market" className="mt-8">
       <div className="mb-3 flex flex-wrap items-center gap-2">
-        <Segmented
-          label="Pair"
-          value={pairId}
-          options={pairs.map((p) => ({ id: p.id, name: p.code, title: p.name }))}
-          onChange={(id) => watching.set((w) => ({ ...w, pair: id }))}
-        />
+        <PairPicker value={pairId} onChange={(id) => watching.set((w) => ({ ...w, pair: id }))} />
         <Segmented
           label="Timeframe"
           value={tfId}
@@ -147,7 +144,7 @@ function ComingUp() {
   if (now === null || !zone) return <div />;
 
   const isLive = Boolean(liveData?.calendar.live);
-  const events = isLive ? (liveData?.calendar.events ?? []).filter((e) => e.at > now).slice(0, 4) : [];
+  const events = isLive ? (liveData?.calendar.events ?? []).filter((e) => e.at > now && e.impact > 1).slice(0, 4) : [];
 
   return (
     <section aria-labelledby="coming-up">
@@ -177,7 +174,7 @@ function ComingUp() {
         </ul>
       ) : (
         <p className="ef-dim mt-3 py-2">
-          {isLive ? "No more scheduled releases left this week. Next week\u2019s calendar loads before Monday\u2019s open." : "The calendar is not available right now."}
+          {isLive ? "No more important releases left this week. Next week\u2019s calendar loads before Monday\u2019s open." : "The calendar is not available right now."}
         </p>
       )}
       <Link href="/dashboard/calendar" className="ef-link mt-2">

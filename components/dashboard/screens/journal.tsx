@@ -3,10 +3,11 @@
 import { useId, useRef, useState } from "react";
 import { inOrder, journalStore, result, sampleTrades, showR, summary, type Trade } from "@/lib/dashboard/journal";
 import { useMember } from "@/lib/dashboard/member";
-import { pairById, pairs, price as showPrice, type PairId } from "@/lib/dashboard/pairs";
+import { pairById, price as showPrice, type PairId } from "@/lib/dashboard/pairs";
 import { shortDate } from "@/lib/dashboard/time";
 import { Field } from "../field";
 import { BinIcon, CrossIcon } from "../icons";
+import { PairPicker } from "../pair-picker";
 import { Page, PageHead, PrimeOnly, Sample, Segmented, useSize, Well } from "../ui";
 
 export function JournalScreen() {
@@ -259,12 +260,7 @@ function TradeForm({ onClose }: { onClose: () => void }) {
         </button>
       </div>
       <div className="flex flex-wrap gap-2">
-        <Segmented
-          label="Pair"
-          value={form.pair}
-          options={pairs.map((p) => ({ id: p.id, name: p.code, title: p.name }))}
-          onChange={(pair) => put({ pair })}
-        />
+        <PairPicker value={form.pair} onChange={(pair) => put({ pair })} />
         <Segmented
           label="Buy or sell"
           value={form.side}

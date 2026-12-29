@@ -2,11 +2,13 @@
 
 import { useNow } from "@/lib/dashboard/clock";
 import { sampleOnly } from "@/lib/dashboard/config";
-import { pairById, pairs, price, timeframeById, timeframes, type PairId, type TimeframeId } from "@/lib/dashboard/pairs";
+import { pairById, price, timeframeById, timeframes, type PairId, type TimeframeId } from "@/lib/dashboard/pairs";
 import { sampleCandles, sampleQuotes } from "@/lib/dashboard/sample";
 import { createStore } from "@/lib/dashboard/store";
 import { Candles } from "../candles";
+import { FullScreenButton, useFullScreen } from "../full-screen";
 import { LiveChart } from "../live-widget";
+import { PairPicker } from "../pair-picker";
 import { Change, Page, PageHead, Sample, Segmented } from "../ui";
 
 type Panel = { pair: PairId; timeframe: TimeframeId };
@@ -68,20 +70,17 @@ function ChartPanel({ panel, alone, onChange }: { panel: Panel; alone: boolean; 
   const now = useNow();
   const pair = pairById(panel.pair);
   const tf = timeframeById(panel.timeframe);
-  const quote = sampleQuotes[panel.pair];
+  const quote = sampleQuotes[pair.id];
+  const { ref, full, toggle } = useFullScreen<HTMLElement>();
 
   return (
     <section
-      className={`ef-well ef-swap flex min-h-0 flex-col ${alone ? "ef-fill" : "h-[25rem] lg:h-auto"}`}
+      ref={ref}
+      className={`ef-well ef-swap ef-chart flex min-h-0 flex-col ${full ? "" : alone ? "ef-fill" : "h-[25rem] lg:h-auto"}`}
       aria-label={`${pair.code}, ${tf.name}`}
     >
       <div className="flex flex-wrap items-center gap-2">
-        <Segmented
-          label="Pair"
-          value={panel.pair}
-          options={pairs.map((p) => ({ id: p.id, name: p.code, title: p.name }))}
-          onChange={(id) => onChange({ pair: id })}
-        />
+        <PairPicker value={pair.id} onChange={(id) => onChange({ pair: id })} />
         <Segmented
           label="Timeframe"
           value={panel.timeframe}
@@ -89,22 +88,25 @@ function ChartPanel({ panel, alone, onChange }: { panel: Panel; alone: boolean; 
           onChange={(id) => onChange({ timeframe: id })}
         />
         {sampleOnly && (
-          <p className={`ml-auto flex items-baseline gap-3 ${alone ? "" : "@max-[34rem]:hidden"}`}>
+          <p className={`flex items-baseline gap-3 ${alone ? "" : "@max-[34rem]:hidden"}`}>
             <span className={`ef-figure ${alone ? "text-2xl" : "text-lg"}`}>{price(quote.price, pair)}</span>
             <Change value={quote.change} />
           </p>
         )}
+        <span className="ml-auto">
+          <FullScreenButton full={full} onClick={toggle} />
+        </span>
       </div>
       <div className="mt-3 min-h-0 flex-1">
         {!sampleOnly ? (
-          <LiveChart pair={panel.pair} timeframe={panel.timeframe} tools={alone} />
+          <LiveChart pair={pair.id} timeframe={panel.timeframe} tools={alone} />
         ) : (
           now !== null && (
             <Candles
               className="h-full"
               pair={pair}
               minutes={tf.minutes}
-              candles={sampleCandles(panel.pair, panel.timeframe, tf.minutes, now, 160)}
+              candles={sampleCandles(pair.id, panel.timeframe, tf.minutes, now, 160)}
             />
           )
         )}

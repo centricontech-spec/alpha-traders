@@ -67,6 +67,8 @@ const MINUTE = 60_000;
 // fed comes before fedwatch, which reads its result. Myfxbook allows 100 calls a day.
 const JOBS = [
   { name: "calendar", every: 60 * MINUTE },
+  // Asks only while a release is still missing its figure
+  { name: "actuals", every: 10 * MINUTE },
   { name: "fed", every: 360 * MINUTE },
   { name: "fedwatch", every: 30 * MINUTE },
   { name: "sentiment", every: 30 * MINUTE },

@@ -138,8 +138,9 @@ export const LiveCalendar = () => (
       ...look,
       width: "100%",
       height: "100%",
-      importanceFilter: "-1,0,1",
-      countryFilter: "us,eu,gb,de,fr,jp,cn",
+      // High impact only
+      importanceFilter: "1",
+      countryFilter: "us,eu,gb,de,fr,jp,cn,au,ca",
     }}
   />
 );

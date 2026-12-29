@@ -32,15 +32,15 @@ export function Navbar() {
       <nav aria-label="Main" className="frame flex h-16 items-center justify-between gap-6">
         <a href="/" className="flex items-center gap-3" aria-label={`${site.name} home`}>
           <Image src="/logo-mark.png" alt="" width={513} height={398} priority className="h-8 w-auto" />
-          <span className="display text-[1.35rem] leading-none tracking-wide">{site.name}</span>
+          <span className="display whitespace-nowrap text-[1.35rem] leading-none tracking-wide">{site.name}</span>
         </a>
 
-        <ul className="hidden items-center lg:flex">
+        <ul className="hidden items-center xl:flex">
           {nav.map((item) => (
             <li key={item.href}>
               <a
                 href={item.href}
-                className="label inline-flex h-16 items-center px-4 text-bone-dim transition-colors hover:text-gold"
+                className="label inline-flex h-16 items-center whitespace-nowrap px-3 text-bone-dim transition-colors hover:text-gold 2xl:px-4"
               >
                 {item.label}
               </a>
@@ -49,10 +49,10 @@ export function Navbar() {
         </ul>
 
         <div className="flex items-center gap-2">
-          <a href="/login" className="label hidden h-11 items-center whitespace-nowrap px-2 text-bone-dim transition-colors hover:text-gold sm:inline-flex">
+          <a href="/login" className="btn btn-gold btn-sm hidden whitespace-nowrap sm:inline-flex">
             Sign in
           </a>
-          <a href={site.joinUrl} className="btn btn-gold btn-sm hidden sm:inline-flex">
+          <a href={site.joinUrl} className="btn btn-gold btn-sm hidden whitespace-nowrap sm:inline-flex">
             Join the Hub
             <ArrowRight className="h-4 w-4" />
           </a>
@@ -62,14 +62,14 @@ export function Navbar() {
             aria-expanded={open}
             aria-controls="mobile-menu"
             aria-label={open ? "Close menu" : "Open menu"}
-            className="inline-flex h-11 w-11 items-center justify-center border border-line-strong text-bone transition active:scale-95 lg:hidden"
+            className="inline-flex h-11 w-11 items-center justify-center border border-line-strong text-bone transition active:scale-95 xl:hidden"
           >
             {open ? <Close className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
         </div>
       </nav>
 
-      <div id="mobile-menu" hidden={!open} className="frame border-t border-line pb-6 lg:hidden">
+      <div id="mobile-menu" hidden={!open} className="frame border-t border-line pb-6 xl:hidden">
         <ul>
           {nav.map((item, i) => (
             <li key={item.href}>
@@ -88,8 +88,9 @@ export function Navbar() {
           Join the Hub
           <ArrowRight className="h-4 w-4" />
         </a>
-        <a href="/login" className="label mt-2 flex h-11 items-center justify-center text-bone-dim">
+        <a href="/login" className="btn btn-gold mt-3 w-full">
           Sign in
+          <ArrowRight className="h-4 w-4" />
         </a>
       </div>
     </header>
