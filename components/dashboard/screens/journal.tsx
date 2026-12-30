@@ -62,7 +62,9 @@ function Empty({ onAdd }: { onAdd: () => void }) {
 }
 
 function Book({ trades }: { trades: Trade[] }) {
-  const { count, won, total, average } = summary(trades);
+  const { count, won, lost, winRate, total, average } = summary(trades);
+  const even = count - won - lost;
+  const record = [won + lost > 0 && `${won} of ${won + lost} won`, even > 0 && `${even} break-even`].filter(Boolean).join(", ");
   const sample = trades.some((t) => t.id.startsWith("sample-"));
   return (
     <>
@@ -73,12 +75,15 @@ function Book({ trades }: { trades: Trade[] }) {
         </div>
         {[
           ["Trades", String(count)],
-          ["Won", `${won} of ${count}`],
+          ["Win rate", winRate === null ? "\u2013" : `${winRate}%`, record],
           ["Average trade", showR(average)],
-        ].map(([name, value]) => (
+        ].map(([name, value, detail]) => (
           <div key={name}>
             <dt className="ef-small text-[color:var(--soft)]">{name}</dt>
-            <dd className="ef-figure mt-0.5 text-xl">{value}</dd>
+            <dd className="mt-0.5">
+              <span className="ef-figure text-xl">{value}</span>{" "}
+              {detail && <span className="ef-small ml-1 text-[color:var(--soft)]">{detail}</span>}
+            </dd>
           </div>
         ))}
         {sample && (

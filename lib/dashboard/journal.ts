@@ -28,8 +28,11 @@ export const showR = (r: number) => `${r > 0.004 ? "+" : r < -0.004 ? "\u2212" :
 export function summary(trades: Trade[]) {
   const results = trades.map(result);
   const total = results.reduce((a, b) => a + b, 0);
-  const won = results.filter((r) => r > 0).length;
-  return { count: trades.length, total, won, average: trades.length ? total / trades.length : 0 };
+  // A trade closed at the entry reads 0.00R. It is neither a win nor a loss, so the win rate leaves it out.
+  const won = results.filter((r) => r > 0.004).length;
+  const lost = results.filter((r) => r < -0.004).length;
+  const winRate = won + lost ? Math.round((won / (won + lost)) * 100) : null;
+  return { count: trades.length, total, won, lost, winRate, average: trades.length ? total / trades.length : 0 };
 }
 
 /** Oldest first; trades of one day keep the order they were written in. */
